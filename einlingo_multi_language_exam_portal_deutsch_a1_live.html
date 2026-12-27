@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EinLingo — Multi-Language Exam Portal (Deutsch A1 Live)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: '#0f172a',
+            'navy-mid': '#1e293b',
+            teal: {
+              600: '#0f766e',
+              700: '#0d655e',
+              800: '#115e59',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #f1f5f9; color: #0f172a; font-family: 'Inter', system-ui, sans-serif; }
+    @keyframes recPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.55; }
+    }
+    .rec-dot { animation: recPulse 1.1s ease-in-out infinite; }
+    .en-box { border-left: 3px solid #0f766e; background-color: #f0fdfa; }
+    input[type="radio"], input[type="checkbox"] { accent-color: #0f766e; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-teal-600/20 selection:text-navy">
+
+  <!-- ==================== GLOBAL STICKY HEADER (HUB) ==================== -->
+  <header id="hubHeader" class="sticky top-0 z-40 bg-navy text-white shadow-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <a href="#hub" class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-teal-600 flex items-center justify-center font-extrabold text-sm shadow-inner tracking-tight">EL</div>
+        <div class="leading-tight">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight">EinLingo<span class="text-teal-400">.com</span></h1>
+          <p class="text-[11px] text-slate-300">Multi-Language Exam Portal · Deutsch A1 Live</p>
+        </div>
+      </a>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="openVersionsModal()"
+          class="flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-bold bg-white/10 hover:bg-white/20 border border-white/15 transition" title="Version History &amp; Changelog">
+          <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+          <span id="hubVersionBadge">v3.0</span>
+        </button>
+        <button type="button" onclick="openRecordsModal()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 border border-white/15 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span>Records</span>
+          <span id="hubRecordsBadge" class="bg-teal-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">0</span>
+        </button>
+        <a href="#test-1" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow transition">
+          Start Test 1 →
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== STICKY EXAM TOOLBAR (TEST-N) ==================== -->
+  <header id="examHeader" class="hidden sticky top-0 z-40 bg-navy text-white shadow-md border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2 sm:gap-3">
+        <a href="#hub" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 border border-white/15 transition whitespace-nowrap">
+          ← All 100 Tests
+        </a>
+        <div class="leading-tight hidden md:block">
+          <div id="toolbarTestBadge" class="text-sm font-bold">Modelltest 1 / 100</div>
+          <div id="toolbarTestTopic" class="text-[11px] text-slate-300">München Alltag</div>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-1.5 sm:gap-2">
+        <!-- Timer -->
+        <div class="flex items-center gap-1.5 bg-white/10 border border-white/15 px-2.5 py-1.5 rounded-lg" title="Verbleibende Prüfungszeit">
+          <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9"/><path stroke-linecap="round" d="M12 7v5l3 2"/>
+          </svg>
+          <span id="timerDisplay" class="font-mono font-bold text-sm tracking-wider tabular-nums">80:00</span>
+        </div>
+
+        <!-- Prominent Pause Timer / Resume Timer Button -->
+        <button id="pauseBtn" type="button" onclick="togglePause()"
+          class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-navy shadow transition">
+          <span id="pauseBtnLabel">⏸ Pause Timer</span>
+        </button>
+
+        <!-- Reset All -->
+        <button type="button" onclick="openResetModal()"
+          class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-rose-600/80 border border-white/15 transition">
+          ↻ Reset All
+        </button>
+
+        <!-- Generate Result -->
+        <button type="button" onclick="generateResult()"
+          class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow transition">
+          ✓ Generate Result
+        </button>
+      </div>
+    </div>
+
+    <!-- Module Quick Nav -->
+    <nav class="bg-navy-mid border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 overflow-x-auto py-1.5 text-xs">
+        <a href="#modul-hoeren" class="px-3 py-1 rounded-md font-medium text-white/90 hover:bg-white/15 whitespace-nowrap">1. Hören (25 Pkt)</a>
+        <a href="#modul-lesen" class="px-3 py-1 rounded-md font-medium text-white/90 hover:bg-white/15 whitespace-nowrap">2. Lesen (25 Pkt)</a>
+        <a href="#modul-schreiben" class="px-3 py-1 rounded-md font-medium text-white/90 hover:bg-white/15 whitespace-nowrap">3. Schreiben (25 Pkt)</a>
+        <a href="#modul-sprechen" class="px-3 py-1 rounded-md font-medium text-white/90 hover:bg-white/15 whitespace-nowrap">4. Sprechen (25 Pkt)</a>
+        <a id="summaryNavLink" href="#score-summary" class="hidden ml-auto px-3 py-1 rounded-md font-semibold bg-teal-600/35 text-teal-200 hover:bg-teal-600/50 whitespace-nowrap">Score Summary ↓</a>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ==================== VIEW 1: 100-TEST PORTAL HUB (#hub) ==================== -->
+  <main id="view-hub" class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- EinLingo Language & CEFR Level Selector -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Language:</span>
+          <button type="button" onclick="setActiveLang('de')" data-lang="de" class="lb-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition">🇩🇪 Deutsch</button>
+          <button type="button" onclick="setActiveLang('en')" data-lang="en" class="lb-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">🇬🇧 English <span class="text-[9px] opacity-75">Soon (TOEFL)</span></button>
+          <button type="button" onclick="setActiveLang('fr')" data-lang="fr" class="lb-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">🇫🇷 Français <span class="text-[9px] opacity-75">Soon</span></button>
+          <button type="button" onclick="setActiveLang('es')" data-lang="es" class="lb-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">🇪🇸 Español <span class="text-[9px] opacity-75">Soon</span></button>
+          <button type="button" onclick="setActiveLang('it')" data-lang="it" class="lb-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">🇮🇹 Italiano <span class="text-[9px] opacity-75">Soon</span></button>
+        </div>
+        <span class="text-[11px] font-semibold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full">Cloudflare Pages Ready</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1">Level:</span>
+        <button type="button" onclick="setActiveLevel('A1')" data-level="A1" class="lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold bg-teal-600 text-white transition">A1 · Live (100 Tests)</button>
+        <button type="button" onclick="setActiveLevel('A2')" data-level="A2" class="lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">A2</button>
+        <button type="button" onclick="setActiveLevel('B1')" data-level="B1" class="lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">B1</button>
+        <button type="button" onclick="setActiveLevel('B2')" data-level="B2" class="lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">B2</button>
+        <button type="button" onclick="setActiveLevel('C1')" data-level="C1" class="lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">C1</button>
+        <button type="button" onclick="setActiveLevel('C2')" data-level="C2" class="lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-500 hover:bg-slate-200 transition">C2</button>
+      </div>
+    </section>
+
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+        <div>
+          <span id="hubSectionBadge" class="inline-block text-xs font-bold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full mb-2">
+            Deutsch · A1 · Start Deutsch 1
+          </span>
+          <h2 id="hubSectionTitle" class="text-2xl sm:text-3xl font-extrabold text-navy tracking-tight">100 Einzigartige Modelltests — München Edition</h2>
+          <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+            Alle 100 Tests sind vollständig spielbar (<code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">#test-1</code> bis <code class="text-xs bg-slate-100 px-1.5 py-0.5 rounded">#test-100</code>). Jeder Test nutzt einen deterministischen München-Generator für einzigartige Namen, Orte, Preise, Zeiten, Schilder und Aufgaben.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+            <div class="text-2xl font-black text-navy">100</div>
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Total</div>
+          </div>
+          <div class="bg-teal-50 border border-teal-200 rounded-xl px-4 py-3 text-center">
+            <div class="text-2xl font-black text-teal-700">100</div>
+            <div class="text-[10px] font-bold text-teal-700 uppercase tracking-wide">Available</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+            <div id="statCompleted" class="text-2xl font-black text-navy">0</div>
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Completed</div>
+          </div>
+          <div class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center">
+            <div id="statAvgScore" class="text-2xl font-black text-navy">—</div>
+            <div class="text-[10px] font-bold text-slate-500 uppercase tracking-wide">Avg Score</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle Email Access Note -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-start gap-2 text-xs text-slate-500">
+        <svg class="w-4 h-4 text-teal-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span><strong>Hosted on Cloudflare Pages (EinLingo.com):</strong> Rename this file to <code class="bg-slate-100 px-1 rounded">index.html</code> when deploying so your URL stays permanently fixed. Enable <strong>Cloudflare Access (Zero Trust)</strong> to restrict access by approved email IDs (free up to 50 users).</span>
+      </div>
+    </section>
+
+    <!-- PERFORMANCE PROGRESS & DIAGNOSTIC SUMMARY (ON #hub) -->
+    <section id="hubDiagnosticSection" class="space-y-4"></section>
+
+    <!-- LIVE EMBEDDED TEST HISTORY & RECORDS PREVIEW (ON #hub) -->
+    <section id="hubEmbeddedRecords" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6"></section>
+
+    <!-- Filters & Search -->
+    <section class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-sm w-fit">
+        <button type="button" data-filter="all" onclick="setHubFilter('all')" class="hub-tab px-3.5 py-1.5 rounded-lg text-xs font-bold bg-navy text-white transition">All 100</button>
+        <button type="button" data-filter="completed" onclick="setHubFilter('completed')" class="hub-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Completed</button>
+        <button type="button" data-filter="notstarted" onclick="setHubFilter('notstarted')" class="hub-tab px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition">Not Started</button>
+      </div>
+      <div class="relative w-full sm:w-72">
+        <input id="hubSearch" type="text" oninput="renderHubGrid()" placeholder="Search number or topic (e.g. 42, Arzt)..."
+          class="w-full pl-9 pr-3 py-2 rounded-xl bg-white border border-slate-200 shadow-sm text-sm focus:outline-none focus:ring-2 focus:ring-teal-600/40 focus:border-teal-600" />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 100 Test Cards Grid -->
+    <section id="hubGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5"></section>
+  </main>
+
+  <!-- ==================== VIEW 2: ACTIVE EXAM (#test-1 ... #test-100) ==================== -->
+  <main id="view-exam" class="hidden max-w-5xl mx-auto px-3 sm:px-6 py-6 space-y-8">
+    <!-- Exam Intro Banner -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span id="examBadge" class="inline-block text-xs font-bold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-0.5 rounded-full mb-2">
+            LIVE • #test-1
+          </span>
+          <h2 id="examHeading" class="text-xl sm:text-2xl font-extrabold text-navy tracking-tight">Goethe-Zertifikat A1 · Modelltest 1</h2>
+          <p id="examSubtitle" class="text-sm text-slate-600 mt-1">
+            München Edition · 100 Punkte (bestanden ab 60 Punkten). Nutzen Sie die <strong class="text-teal-700">EN</strong>-Buttons für englische Übersetzungen.
+          </p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center shrink-0">
+          <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200"><div class="text-xs text-slate-500">Hören</div><div class="font-bold text-navy text-sm">25 Pkt</div></div>
+          <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200"><div class="text-xs text-slate-500">Lesen</div><div class="font-bold text-navy text-sm">25 Pkt</div></div>
+          <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200"><div class="text-xs text-slate-500">Schreiben</div><div class="font-bold text-navy text-sm">25 Pkt</div></div>
+          <div class="bg-slate-50 rounded-xl px-3 py-2 border border-slate-200"><div class="text-xs text-slate-500">Sprechen</div><div class="font-bold text-navy text-sm">25 Pkt</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODUL 1: HÖREN -->
+    <section id="modul-hoeren" class="scroll-mt-32 space-y-5">
+      <div class="flex items-center justify-between border-b-2 border-navy pb-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Modul 1: Hören</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ca. 20 Minuten · 15 Aufgaben · 25 Punkte</p>
+        </div>
+        <span class="text-xs font-bold bg-navy text-white px-3 py-1 rounded-full">Audio: de-DE</span>
+      </div>
+
+      <!-- Authentic Rules Banner + Continuous Audio -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-800 mb-1">Authentische Goethe-A1-Hörregeln</div>
+            <p class="text-sm font-semibold text-navy">
+              Teil 1: <span class="text-teal-700">2x plays</span> &nbsp;|&nbsp;
+              Teil 2: <span class="text-rose-700">1x play only</span> &nbsp;|&nbsp;
+              Teil 3: <span class="text-teal-700">2x plays</span> &nbsp;|&nbsp;
+              30s answering pause between items
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="continuousStartBtn" type="button" onclick="startContinuousAudio()"
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy hover:bg-navy-mid text-white shadow transition">
+              ▶ Start Continuous Exam Audio
+            </button>
+            <button id="continuousStopBtn" type="button" onclick="stopContinuousAudio()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white transition">
+              ■ Stop Continuous
+            </button>
+          </div>
+        </div>
+        <div id="continuousBar" class="hidden bg-white border border-amber-200 rounded-xl p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="continuousStatusText" class="font-bold text-navy">Playing Q1...</span>
+            <div class="flex items-center gap-2">
+              <button id="continuousPauseBtn" type="button" onclick="toggleContinuousPause()"
+                class="px-2.5 py-1 rounded-md font-semibold bg-slate-100 hover:bg-slate-200 text-navy border border-slate-300">⏸ Pause</button>
+              <button id="skipPauseBtn" type="button" onclick="skipPause()" class="hidden px-2.5 py-1 rounded-md font-bold bg-teal-600 hover:bg-teal-700 text-white">Skip Pause →</button>
+            </div>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="continuousProgressFill" class="h-full bg-teal-600 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="mod-hoeren"></div>
+      <div id="hoeren-container" class="space-y-4"></div>
+    </section>
+
+    <!-- MODUL 2: LESEN -->
+    <section id="modul-lesen" class="scroll-mt-32 space-y-5 pt-4">
+      <div class="flex items-center justify-between border-b-2 border-navy pb-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Modul 2: Lesen</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ca. 25 Minuten · 15 Aufgaben · 25 Punkte</p>
+        </div>
+        <span class="text-xs font-bold bg-navy text-white px-3 py-1 rounded-full">3 Teile</span>
+      </div>
+      <div id="mod-lesen"></div>
+      <div id="lesen-container" class="space-y-4"></div>
+    </section>
+
+    <!-- MODUL 3: SCHREIBEN -->
+    <section id="modul-schreiben" class="scroll-mt-32 space-y-5 pt-4">
+      <div class="flex items-center justify-between border-b-2 border-navy pb-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Modul 3: Schreiben</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ca. 20 Minuten · 2 Aufgaben · 25 Punkte</p>
+        </div>
+        <span class="text-xs font-bold bg-navy text-white px-3 py-1 rounded-full">Formular + E-Mail</span>
+      </div>
+      <div id="mod-schreiben"></div>
+      <div id="schreiben-container" class="space-y-5"></div>
+    </section>
+
+    <!-- MODUL 4: SPRECHEN -->
+    <section id="modul-sprechen" class="scroll-mt-32 space-y-5 pt-4">
+      <div class="flex items-center justify-between border-b-2 border-navy pb-2">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-navy">Modul 4: Sprechen</h2>
+          <p class="text-xs sm:text-sm text-slate-500">ca. 15 Minuten · 4-Personen-Gruppenprüfung · 25 Punkte</p>
+        </div>
+        <span class="text-xs font-bold bg-teal-600 text-white px-3 py-1 rounded-full">Mikrofon bereit</span>
+      </div>
+      <div id="mod-sprechen"></div>
+      <div id="sprechen-container" class="space-y-5"></div>
+    </section>
+
+    <!-- Bottom Evaluate Bar -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+      <div>
+        <h3 id="footerReadyTitle" class="font-bold text-navy">Fertig mit diesem Test?</h3>
+        <p class="text-xs text-slate-500">Klicken Sie auf „Generate Result“, um alle 4 Module auszuwerten und direktes Feedback unter jeder Frage zu erhalten.</p>
+      </div>
+      <button type="button" onclick="generateResult()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow transition">
+        ✓ Generate Result · Auswerten
+      </button>
+    </div>
+
+    <!-- Score Summary & Overall Feedback -->
+    <section id="score-summary" class="hidden scroll-mt-32"></section>
+  </main>
+
+  <!-- ==================== PAUSE OVERLAY ==================== -->
+  <div id="pauseOverlay" class="hidden fixed inset-0 z-50 bg-navy/75 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-8 text-center border border-slate-200">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-2xl font-bold">⏸</div>
+      <h2 class="text-2xl font-extrabold text-navy mb-2">Test Paused — Timer Frozen</h2>
+      <p class="text-slate-600 text-sm mb-6">
+        Ihr Countdown-Timer, alle Audio-Wiedergaben und die 30-Sekunden-Pause sind angehalten.<br />
+        <span class="text-xs text-slate-400">Your exam timer is safely frozen at <strong id="pausedAtDisplay">80:00</strong>.</span>
+      </p>
+      <button type="button" onclick="togglePause()" class="w-full py-3 px-6 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold shadow transition">
+        ▶ Resume Timer · Fortsetzen
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== RESET MODAL ==================== -->
+  <div id="resetModal" class="hidden fixed inset-0 z-50 bg-navy/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
+      <h3 class="text-lg font-bold text-navy mb-2">Alle Antworten zurücksetzen?</h3>
+      <p class="text-sm text-slate-600 mb-5">
+        Dadurch werden alle Antworten, der Timer (80:00), Audio-Play-Zähler und Sprachaufnahmen für diesen Test zurückgesetzt. Gespeicherte Ergebnisse in <strong>Records</strong> bleiben erhalten.
+      </p>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-lg text-sm font-medium bg-slate-100 hover:bg-slate-200 text-slate-700">Abbrechen</button>
+        <button type="button" onclick="resetCurrentTest()" class="px-4 py-2 rounded-lg text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white">Ja, zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECORDS DRAWER ==================== -->
+  <div id="recordsModal" class="hidden fixed inset-0 z-50 bg-navy/60 backdrop-blur-sm flex items-center justify-end">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl flex flex-col border-l border-slate-200">
+      <div class="px-5 py-4 bg-navy text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Prüfungsverlauf · Records</h3>
+          <p class="text-xs text-slate-300">Saved locally with timestamp, test #, score &amp; duration</p>
+        </div>
+        <button type="button" onclick="closeRecordsModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-lg">✕</button>
+      </div>
+      <div id="recordsList" class="p-5 overflow-y-auto flex-1 space-y-3"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button type="button" onclick="clearRecords()" class="text-xs font-semibold text-rose-600 hover:text-rose-700">Clear History</button>
+        <button type="button" onclick="closeRecordsModal()" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-navy text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VERSIONING / CHANGELOG MODAL ==================== -->
+  <div id="versionsModal" class="hidden fixed inset-0 z-50 bg-navy/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col border border-slate-200 overflow-hidden">
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold">Version History &amp; Changelog</h3>
+          <p class="text-xs text-slate-300">Default view is always the latest release (<span id="modalCurrentVerLabel">v2.4</span>). Select a preferred version below.</p>
+        </div>
+        <button type="button" onclick="closeVersionsModal()" class="p-1.5 rounded-lg hover:bg-white/15 text-lg">✕</button>
+      </div>
+      <div id="versionsList" class="p-6 overflow-y-auto flex-1 space-y-3"></div>
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <span>Active preference: <strong id="activePrefLabel" class="text-navy">v2.4 (Latest)</strong></span>
+        <button type="button" onclick="closeVersionsModal()" class="px-4 py-1.5 rounded-lg text-sm font-bold bg-navy text-white">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FIRST-TIME UPDATE POP-UP ==================== -->
+  <div id="whatsNewModal" class="hidden fixed inset-0 z-50 bg-navy/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden">
+      <div class="px-6 py-5 bg-teal-600 text-white">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-teal-100 mb-1">Portal Updated</div>
+        <h3 class="text-xl font-extrabold">What's New in <span id="wnVersion">v2.4</span></h3>
+        <p id="wnDate" class="text-xs text-teal-100 mt-0.5">December 26, 2026</p>
+      </div>
+      <div class="p-6 space-y-3">
+        <p class="text-sm text-slate-600">You are viewing the latest version on the same stable portal link. Highlights of this update:</p>
+        <ul id="wnHighlights" class="list-disc list-inside text-xs text-slate-700 space-y-1.5"></ul>
+        <div class="pt-3 flex gap-2">
+          <button type="button" onclick="dismissWhatsNew(true)" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-navy transition">View All Versions</button>
+          <button type="button" onclick="dismissWhatsNew(false)" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow transition">Got it, continue →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-navy text-white text-sm px-4 py-2.5 rounded-xl shadow-lg border border-white/10"></div>
+
+  <script>
+    // =========================================================================
+    // DETERMINISTIC SEEDED PRNG (Mulberry32)
+    // =========================================================================
+    function createRng(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+    function shuffle(rng, arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // =========================================================================
+    // RICH MUNICH DATA POOLS (FOR MAXIMUM UNIQUENESS ACROSS 100 TESTS)
+    // =========================================================================
+    const TOPICS = [
+      'U-Bahn & Marienplatz', 'Arzttermin & Apotheke', 'Café & Bäckerei', 'Wohnungssuche Schwabing',
+      'VHS Deutschkurs', 'Olympiapark & Freizeit', 'Flughafen & Reisen', 'Viktualienmarkt',
+      'Bürgerbüro & Termine', 'Fahrrad & Isar', 'Kino & Konzert', 'Supermarkt & Einkauf',
+      'Bibliothek & Lesen', 'Restauranterlebnis', 'Arbeit & Büro', 'Wetter & Ausflug',
+      'Fitness & Schwimmen', 'Nachbarschaft & Party', 'Hotel & Gäste', 'Museum & Kultur',
+      'Hauptbahnhof & ICE', 'Handy & Internet', 'Bank & Geld', 'Familie & Besuch', 'Umzug & Möbel'
+    ];
+    const FIRST_NAMES = ['Lukas','Anna','Priya','Mateo','Sofia','Kenji','Laura','David','Fatima','Jonas','Elena','Rajesh','Hannah','Omar','Julia','Carlos','Mei','Stefan','Nora','Ahmed','Clara','Viktor','Sonia','Felix','Maria','Tarek','Katrin','Diego','Aisha','Paul'];
+    const LAST_NAMES = ['Müller','Weber','Sharma','Silva','Bauer','Nair','Keller','Hoffmann','Patel','Gruber','Sato','Morales','Fischer','Schmidt','Wagner','Koch','Richter','Klein','Wolf','Neumann','Schwarz','Zimmermann','Braun','Krüger','Hartmann'];
+    const COUNTRIES = [
+      { de:'Indien', en:'India' }, { de:'Spanien', en:'Spain' }, { de:'Japan', en:'Japan' },
+      { de:'Österreich', en:'Austria' }, { de:'Italien', en:'Italy' }, { de:'Brasilien', en:'Brazil' },
+      { de:'Polen', en:'Poland' }, { de:'Ägypten', en:'Egypt' }, { de:'Mexiko', en:'Mexico' },
+      { de:'Frankreich', en:'France' }, { de:'Türkei', en:'Turkey' }, { de:'Kanada', en:'Canada' }
+    ];
+    const STATIONS = ['Marienplatz','Hauptbahnhof','Sendlinger Tor','Odeonsplatz','Karlsplatz (Stachus)','Münchner Freiheit','Pasing','Ostbahnhof','Haidhausen','Giesing','Harras','Bogenhausen','Schwabing','Maxvorstadt','Neuhausen'];
+    const LINES = ['U1','U2','U3','U4','U5','U6','S1','S2','S4','S6','S8'];
+    const STREETS = ['Leopoldstraße 14','Sendlinger Straße 28','Maximilianstraße 9','Lindwurmstraße 52','Kaufingerstraße 11','Dachauer Straße 77','Rosenheimer Straße 30','Tengstraße 18','Belgradstraße 41','Fraunhoferstraße 6','Schellingstraße 25','Baaderstraße 19'];
+    const ZIPS = ['80331','80333','80335','80336','80337','80469','80538','80796','80798','80802','81541','81667'];
+    const DAYS = ['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
+    const DAYS_EN = { Montag:'Monday', Dienstag:'Tuesday', Mittwoch:'Wednesday', Donnerstag:'Thursday', Freitag:'Friday', Samstag:'Saturday', Sonntag:'Sunday' };
+    const TIMES = [
+      { de:'halb zehn', num:'09:30', wrong1:'10:30', wrong2:'09:00' },
+      { de:'halb elf', num:'10:30', wrong1:'11:30', wrong2:'10:00' },
+      { de:'Viertel nach acht', num:'08:15', wrong1:'08:45', wrong2:'07:45' },
+      { de:'vierzehn Uhr dreißig', num:'14:30', wrong1:'15:30', wrong2:'14:00' },
+      { de:'sechzehn Uhr', num:'16:00', wrong1:'18:00', wrong2:'17:00' },
+      { de:'achtzehn Uhr dreißig', num:'18:30', wrong1:'19:30', wrong2:'18:00' },
+      { de:'neunzehn Uhr', num:'19:00', wrong1:'20:00', wrong2:'18:30' }
+    ];
+    const PRICES = [
+      { de:'vier Euro zwanzig', num:'4,20 €', w1:'3,20 €', w2:'5,20 €' },
+      { de:'fünf Euro fünfzig', num:'5,50 €', w1:'4,50 €', w2:'6,50 €' },
+      { de:'sechs Euro achtzig', num:'6,80 €', w1:'6,20 €', w2:'7,80 €' },
+      { de:'acht Euro neunzig', num:'8,90 €', w1:'9,80 €', w2:'7,90 €' },
+      { de:'zwölf Euro fünfzig', num:'12,50 €', w1:'11,50 €', w2:'15,20 €' },
+      { de:'sieben Euro dreißig', num:'7,30 €', w1:'7,80 €', w2:'6,30 €' }
+    ];
+    const CAFE_ITEMS = [
+      { de:'einen Cappuccino und eine Breze', en:'a cappuccino and a pretzel' },
+      { de:'zwei Kaffee und einen Apfelkuchen', en:'two coffees and an apple cake' },
+      { de:'einen Tee und zwei Semmeln', en:'a tea and two bread rolls' },
+      { de:'einen Orangensaft und ein Croissant', en:'an orange juice and a croissant' },
+      { de:'eine Apfelschorle und eine Laugenstange', en:'an apple spritzer and a pretzel stick' }
+    ];
+    const PARTY_ITEMS = [
+      { de:'einen Kuchen', en:'a cake' }, { de:'einen Salat', en:'a salad' },
+      { de:'etwas zu trinken', en:'something to drink' }, { de:'eine Flasche Apfelsaft', en:'a bottle of apple juice' },
+      { de:'Brot und Käse', en:'bread and cheese' }
+    ];
+    const DOC_NAMES = ['Dr. Keller','Dr. Hoffmann','Dr. Bauer','Dr. Richter','Dr. Wagner','Dr. Klein'];
+    const SIGN_TEMPLATES = [
+      (r) => {
+        const d = pick(r, DAYS); const t = pick(r, ['12:00','13:00','16:00','17:00','18:00']);
+        return {
+          title:'ÖFFNUNGSZEITEN', color:'#0f172a', line1:`Mo – Do: 09:00 – 17:00 Uhr`, line2:`${d}: 09:00 – ${t} Uhr`, line3:'Wochenende geschlossen',
+          qDe:`Am ${d} ist bis 20:00 Uhr geöffnet.`, qEn:`It is open until 8:00 PM on ${DAYS_EN[d]}.`,
+          answer:'falsch', expDe:`Falsch! Am ${d} schließt es schon um ${t} Uhr.`, expEn:`False! On ${DAYS_EN[d]} it closes at ${t}.`
+        };
+      },
+      (r) => {
+        const st = pick(r, STATIONS);
+        return {
+          title:'MVG · HINWEIS', color:'#b45309', line1:`Aufzug ${st}`, line2:'Heute außer Betrieb', line3:'Bitte Treppe / Ausgang Nord nutzen.',
+          qDe:`Den Aufzug in ${st} kann man heute nicht benutzen.`, qEn:`You cannot use the elevator at ${st} today.`,
+          answer:'richtig', expDe:'Richtig! „Außer Betrieb“ bedeutet kaputt / nicht benutzbar.', expEn:'True! "Außer Betrieb" means out of order.'
+        };
+      },
+      (r) => {
+        const shop = pick(r, ['Bäckerei','Blumenladen','Imbiss','Café']);
+        return {
+          title:shop.toUpperCase(), color:'#0f766e', line1:'Nur Barzahlung!', line2:'Keine EC-Karte', line3:'Keine Kreditkarte',
+          qDe:`Im ${shop} kann man mit Karte bezahlen.`, qEn:`You can pay by card at the ${shop}.`,
+          answer:'falsch', expDe:'Falsch! Es gilt „Nur Barzahlung“ (cash only).', expEn:'False! Cash only.'
+        };
+      },
+      (r) => {
+        const st = pick(r, STREETS);
+        return {
+          title:'APOTHEKEN-NOTDIENST', color:'#dc2626', line1:'Löwen-Apotheke', line2:st, line3:'Heute Nacht geöffnet (20–08 Uhr)',
+          qDe:'Die Apotheke hat heute Nacht geöffnet.', qEn:'The pharmacy is open tonight.',
+          answer:'richtig', expDe:'Richtig! Sie hat Notdienst von 20:00 bis 08:00 Uhr.', expEn:'True! Open on emergency duty from 8 PM to 8 AM.'
+        };
+      },
+      (r) => {
+        const place = pick(r, ['Deutsches Museum','Alte Pinakothek','Rathaus-Galerie','Schloss Nymphenburg']);
+        return {
+          title:place.toUpperCase(), color:'#334155', line1:'Fotografieren ohne Blitz erlaubt', line2:'Essen & Trinken verboten', line3:'Bitte Café nutzen.',
+          qDe:`Hier darf man ohne Blitz fotografieren.`, qEn:`You are allowed to take photos without flash here.`,
+          answer:'richtig', expDe:'Richtig! Fotografieren ohne Blitz ist erlaubt.', expEn:'True! Photography without flash is allowed.'
+        };
+      },
+      (r) => {
+        const m = pick(r, ['15. Mai','20. Juni','10. August','5. September']);
+        return {
+          title:'GESCHLOSSEN', color:'#b91c1c', line1:'Wegen Urlaub', line2:`geschlossen bis ${m}`, line3:'Danke für Ihr Verständnis!',
+          qDe:'Das Geschäft ist heute geöffnet.', qEn:'The shop is open today.',
+          answer:'falsch', expDe:`Falsch! Es ist wegen Urlaub bis ${m} geschlossen.`, expEn:`False! Closed for vacation until ${m}.`
+        };
+      },
+      (r) => {
+        return {
+          title:'FEUERWEHRZUFAHRT', color:'#dc2626', line1:'Fahrräder abstellen verboten!', line2:'Tag und Nacht freihalten', line3:'Widerrechtliches wird entfernt.',
+          qDe:'Hier darf man sein Fahrrad kurz parken.', qEn:'You may briefly park your bike here.',
+          answer:'falsch', expDe:'Falsch! Es ist eine Feuerwehrzufahrt — abstellen verboten.', expEn:'False! Fire lane — no parking.'
+        };
+      }
+    ];
+    const WEB_PAIRS = [
+      { qDe:'Sie möchten am Wochenende ein Fahrrad mieten.', qEn:'You want to rent a bike on the weekend.', aT:'radl-mieten-muc.de', aD:'Täglich Fahrräder & E-Bikes mieten — auch Sa & So!', aE:'Rent bikes & e-bikes daily incl. weekends!', bT:'bike-shop-bayern.de', bD:'Neue Fahrräder kaufen. Großer Showroom.', bE:'Buy new bikes. Large showroom.', ans:'a' },
+      { qDe:'Sie suchen am Abend einen Deutschkurs A1.', qEn:'You want an evening German A1 course.', aT:'kinderkurs-muc.de', aD:'Sommerkurse für Kinder (8–14 Jahre).', aE:'Summer courses for kids (8–14).', bT:'abenddeutsch-a1.de', bD:'Abendkurse A1 für Erwachsene (18:30–20:30 Uhr).', bE:'Evening A1 courses for adults.', ans:'b' },
+      { qDe:'Sie brauchen einen Zahnarzt im Zentrum.', qEn:'You need a dentist in central Munich.', aT:'zahnarzt-stachus.de', aD:'Praxis direkt am Karlsplatz. Online-Termine.', aE:'Practice right at Karlsplatz. Online booking.', bT:'tierarzt-schwabing.de', bD:'Praxis für Hunde, Katzen & Kleintiere.', bE:'Vet for dogs, cats & small pets.', ans:'a' },
+      { qDe:'Sie möchten heute Abend schwimmen gehen.', qEn:'You want to go swimming tonight.', aT:'sauna-sonntag.de', aD:'Nur Sauna am Wochenende, kein Becken.', aE:'Sauna only on weekends, no pool.', bT:'olympia-schwimmhalle.de', bD:'Schwimmbecken täglich bis 23:00 Uhr geöffnet.', bE:'Pool open daily until 11 PM.', ans:'b' },
+      { qDe:'Sie suchen ein günstiges Zugticket nach Salzburg.', qEn:'You want a cheap train ticket to Salzburg.', aT:'bayern-ticket-info.de', aD:'Günstig mit dem Regionalzug nach Salzburg.', aE:'Affordable regional train to Salzburg.', bT:'muenchen-flug.de', bD:'Direktflüge ab Flughafen München.', bE:'Direct flights from Munich Airport.', ans:'a' },
+      { qDe:'Sie möchten am Sonntag frisches Brot kaufen.', qEn:'You want fresh bread on Sunday.', aT:'supermarkt-mo-sa.de', aD:'Geöffnet Montag bis Samstag 8–20 Uhr.', bT:'baeckerei-sonntag.de', bD:'Frische Semmeln auch am Sonntag 7–13 Uhr!', aE:'Open Mon–Sat.', bE:'Fresh rolls even on Sunday!', ans:'b' },
+      { qDe:'Sie suchen eine Mietwohnung in Giesing.', qEn:'You want to rent an apartment in Giesing.', aT:'mietwohnung-giesing.de', aD:'2-Zimmer-Wohnungen zur Miete sofort frei.', aE:'2-room rentals available now.', bT:'haus-kaufen-see.de', bD:'Villen zum Kauf am Starnberger See.', bE:'Villas for sale at Lake Starnberg.', ans:'a' }
+    ];
+    const SPEAK_CARDS_T2 = [
+      { t:'Essen', w:'Lieblingsgetränk' }, { t:'Einkaufen', w:'Öffnungszeiten' },
+      { t:'Freizeit', w:'Wochenende' }, { t:'Arbeit', w:'Beruf' },
+      { t:'Wohnen', w:'Adresse' }, { t:'Sprache', w:'Deutschkurs' },
+      { t:'Reisen', w:'Urlaub' }, { t:'Termin', w:'Uhrzeit' }
+    ];
+    const SPEAK_CARDS_T3 = [
+      { icon:'🥛', label:'Ein Glas Wasser' }, { icon:'🪟', label:'Das Fenster öffnen' },
+      { icon:'🖊️', label:'Einen Kugelschreiber' }, { icon:'☕', label:'Einen Kaffee bitte' },
+      { icon:'📖', label:'Das Buch leihen' }, { icon:'🕒', label:'Die Uhrzeit sagen' }
+    ];
+    const FORM_ORGS = [
+      'Münchner Volkshochschule (VHS)', 'Stadtbibliothek München', 'Sportverein Schwabing e.V.',
+      'Hotel am Marienplatz', 'Sprachzentrum Bogenhausen'
+    ];
+    const EMAIL_SCENARIOS = [
+      { rec:'Herrn Bergmann', occ:'Einweihungsparty', en:'housewarming party' },
+      { rec:'Frau Schneider', occ:'Geburtstagsfeier', en:'birthday party' },
+      { rec:'Anna', occ:'Kaffeetrinken im Park', en:'coffee in the park' },
+      { rec:'Thomas', occ:'Abendessen in meiner Wohnung', en:'dinner at my apartment' }
+    ];
+
+    function generateTest(testId) {
+      const rng = createRng(testId * 7919 + 42);
+      const topic = TOPICS[(testId - 1) % TOPICS.length];
+      const st1 = pick(rng, STATIONS), st2 = pick(rng, STATIONS);
+      const line1 = pick(rng, LINES), line2 = pick(rng, LINES);
+      const t1 = pick(rng, TIMES), t2 = pick(rng, TIMES);
+      const p1 = pick(rng, PRICES), c1 = pick(rng, CAFE_ITEMS);
+      const fn1 = pick(rng, FIRST_NAMES), fn2 = pick(rng, FIRST_NAMES);
+      const ln1 = pick(rng, LAST_NAMES);
+      const doc = pick(rng, DOC_NAMES);
+      const d1 = pick(rng, DAYS), d2 = pick(rng, DAYS);
+      const partyItem = pick(rng, PARTY_ITEMS);
+      const zip = pick(rng, ZIPS), street = pick(rng, STREETS);
+      const country = pick(rng, COUNTRIES);
+      const age = 22 + Math.floor(rng() * 25);
+      const platA = 10 + Math.floor(rng() * 10), platB = platA + 3;
+      const room = 102 + Math.floor(rng() * 35);
+      const delay = 5 + Math.floor(rng() * 20);
+      const cost = 40 + Math.floor(rng() * 150);
+
+      // Hören (15 items)
+      const hoeren = [
+        // Teil 1 (6x, maxPlays: 2)
+        {
+          id:'h1', teil:1, num:1, maxPlays:2, type:'mc',
+          audio:`Nächster Halt: ${st1}. Umsteigemöglichkeit zur Linie ${line1} und ${line2}.`,
+          audioEn:`Next stop: ${st1}. Transfer to lines ${line1} and ${line2}.`,
+          qDe:'Wo hält der Zug als Nächstes?', qEn:'Where does the train stop next?',
+          options: shuffle(rng, [{ key:'a', de:st1, en:st1, ok:true }, { key:'b', de:st2 === st1 ? 'Ostbahnhof' : st2, en:st2 === st1 ? 'Ostbahnhof' : st2, ok:false }, { key:'c', de:'Pasing', en:'Pasing', ok:false }]),
+          expDe:`Die Durchsage nennt „Nächster Halt: ${st1}“.`, expEn:`The announcement states: "Next stop: ${st1}."`
+        },
+        {
+          id:'h2', teil:1, num:2, maxPlays:2, type:'mc',
+          audio:`Guten Tag! Ich möchte bitte ${c1.de}. — Gerne! Das macht zusammen ${p1.de}.`,
+          audioEn:`Good day! I would like ${c1.en}. — Gladly! That comes to ${p1.num}.`,
+          qDe:'Wie viel bezahlt der Gast?', qEn:'How much does the guest pay?',
+          options: shuffle(rng, [{ key:'a', de:p1.num, en:p1.num, ok:true }, { key:'b', de:p1.w1, en:p1.w1, ok:false }, { key:'c', de:p1.w2, en:p1.w2, ok:false }]),
+          expDe:`Der Preis beträgt ${p1.de} (${p1.num}).`, expEn:`The price is ${p1.num}.`
+        },
+        {
+          id:'h3', teil:1, num:3, maxPlays:2, type:'mc',
+          audio:`Praxis ${doc}, guten Tag. — Ich brauche einen Termin. — Passt es am ${d1} um ${t1.de}? — Ja, perfekt!`,
+          audioEn:`${doc}'s practice, hello. — I need an appointment. — Does ${DAYS_EN[d1]} at ${t1.num} work? — Yes, perfect!`,
+          qDe:`Wann ist der Termin bei ${doc}?`, qEn:`When is the appointment with ${doc}?`,
+          options: shuffle(rng, [{ key:'a', de:`${d1} um ${t1.num}`, en:`${DAYS_EN[d1]} at ${t1.num}`, ok:true }, { key:'b', de:`${d1} um ${t1.wrong1}`, en:`${DAYS_EN[d1]} at ${t1.wrong1}`, ok:false }, { key:'c', de:`${d1} um ${t1.wrong2}`, en:`${DAYS_EN[d1]} at ${t1.wrong2}`, ok:false }]),
+          expDe:`Beide vereinbaren ${d1} um ${t1.num} Uhr („${t1.de}“).`, expEn:`Both agree on ${DAYS_EN[d1]} at ${t1.num}.`
+        },
+        {
+          id:'h4', teil:1, num:4, maxPlays:2, type:'mc',
+          audio:`Entschuldigung, wo finde ich die Getränke? — Gleich links neben der Käsetheke im hinteren Bereich.`,
+          audioEn:`Excuse me, where can I find the drinks? — Right on the left next to the cheese counter in the back.`,
+          qDe:'Wo sind die Getränke im Markt?', qEn:'Where are the drinks in the store?',
+          options: [{ key:'a', de:'Links neben der Käsetheke', en:'Left of the cheese counter', ok:true }, { key:'b', de:'Rechts am Eingang', en:'Right at the entrance', ok:false }, { key:'c', de:'Neben der Kasse', en:'Next to the checkout', ok:false }],
+          expDe:'Die Antwort ist: links neben der Käsetheke.', expEn:'Left of the cheese counter.'
+        },
+        {
+          id:'h5', teil:1, num:5, maxPlays:2, type:'mc',
+          audio:`Hallo ${fn1}, kommst du am ${d2} zu meiner Feier? — Klar! Ich bringe noch ${partyItem.de} mit.`,
+          audioEn:`Hi ${fn1}, are you coming to my party on ${DAYS_EN[d2]}? — Sure! I will bring ${partyItem.en}.`,
+          qDe:`Was bringt ${fn1} zur Feier mit?`, qEn:`What is ${fn1} bringing to the party?`,
+          options: [{ key:'a', de:partyItem.de, en:partyItem.en, ok:true }, { key:'b', de:'Einen Tisch', en:'A table', ok:false }, { key:'c', de:'Blumen', en:'Flowers', ok:false }],
+          expDe:`${fn1} sagt: „Ich bringe noch ${partyItem.de} mit.“`, expEn:`${fn1} says they will bring ${partyItem.en}.`
+        },
+        {
+          id:'h6', teil:1, num:6, maxPlays:2, type:'mc',
+          audio:`In welchem Raum ist unser Deutschkurs heute? — Nicht in Raum 101, sondern in Raum ${room}.`,
+          audioEn:`Which room is our German class in today? — Not room 101, but room ${room}.`,
+          qDe:'In welchem Raum findet der Kurs statt?', qEn:'Which room is the class in?',
+          options: [{ key:'a', de:`Raum ${room}`, en:`Room ${room}`, ok:true }, { key:'b', de:'Raum 101', en:'Room 101', ok:false }, { key:'c', de:`Raum ${room+10}`, en:`Room ${room+10}`, ok:false }],
+          expDe:`Der Kurs ist heute in Raum ${room}.`, expEn:`The class is in room ${room}.`
+        },
+        // Teil 2 (4x, maxPlays: 1)
+        {
+          id:'h7', teil:2, num:7, maxPlays:1, type:'rf',
+          audio:`Achtung am Gleis ${platA}! Der Zug fährt heute nicht von Gleis ${platA}, sondern von Gleis ${platB} ab.`,
+          audioEn:`Attention on platform ${platA}! Today the train departs from platform ${platB} instead of platform ${platA}.`,
+          qDe:`Der Zug fährt heute von Gleis ${platA} ab.`, qEn:`The train departs from platform ${platA} today.`,
+          answer:'falsch', expDe:`Falsch! Er fährt heute von Gleis ${platB} ab.`, expEn:`False! It departs from platform ${platB}.`
+        },
+        {
+          id:'h8', teil:2, num:8, maxPlays:1, type:'rf',
+          audio:`Nächster Halt: ${st2}. Ausstieg in Fahrtrichtung rechts.`,
+          audioEn:`Next stop: ${st2}. Exit on the right.`,
+          qDe:`In ${st2} steigt man rechts aus.`, qEn:`At ${st2} you exit on the right.`,
+          answer:'richtig', expDe:'Richtig! Ausstieg in Fahrtrichtung rechts.', expEn:'True! Exit on the right.'
+        },
+        {
+          id:'h9', teil:2, num:9, maxPlays:1, type:'rf',
+          audio:`Liebe Kunden! Unser Markt schließt heute pünktlich um 20 Uhr.`,
+          audioEn:`Dear customers! Our store closes punctually at 8 PM today.`,
+          qDe:'Der Markt ist heute bis 22 Uhr geöffnet.', qEn:'The store is open until 10 PM today.',
+          answer:'falsch', expDe:'Falsch! Er schließt um 20 Uhr.', expEn:'False! It closes at 8 PM.'
+        },
+        {
+          id:'h10', teil:2, num:10, maxPlays:1, type:'rf',
+          audio:`Achtung Fahrgäste: Die ${line1} hat heute eine Verspätung von etwa ${delay} Minuten.`,
+          audioEn:`Attention passengers: line ${line1} has a delay of about ${delay} minutes today.`,
+          qDe:`Die ${line1} hat ungefähr ${delay} Minuten Verspätung.`, qEn:`Line ${line1} is delayed by about ${delay} minutes.`,
+          answer:'richtig', expDe:`Richtig! Die Ansage nennt ${delay} Minuten Verspätung.`, expEn:`True! ${delay} minutes delay.`
+        },
+        // Teil 3 (5x, maxPlays: 2)
+        {
+          id:'h11', teil:3, num:11, maxPlays:2, type:'mc',
+          audio:`Hallo ${fn2}, hier ist ${fn1}. Ich stehe noch im Stau und komme ${delay} Minuten später.`,
+          audioEn:`Hi ${fn2}, this is ${fn1}. I am stuck in traffic and will be ${delay} minutes late.`,
+          qDe:`Warum kommt ${fn1} zu spät?`, qEn:`Why is ${fn1} late?`,
+          options: [{ key:'a', de:'Er/sie steht im Stau', en:'Stuck in traffic', ok:true }, { key:'b', de:'Er/sie ist krank', en:'Is sick', ok:false }, { key:'c', de:'Der Bus ist weg', en:'Missed the bus', ok:false }],
+          expDe:'Im Anrufbeantworter steht: „Ich stehe noch im Stau“.', expEn:'Stuck in traffic.'
+        },
+        {
+          id:'h12', teil:3, num:12, maxPlays:2, type:'mc',
+          audio:`Guten Tag, hier ist die Werkstatt. Ihr Fahrrad ist fertig. Die Rechnung beträgt ${cost} Euro.`,
+          audioEn:`Hello, this is the repair shop. Your bike is ready. The bill is ${cost} euros.`,
+          qDe:'Wie hoch ist die Rechnung?', qEn:'How much is the bill?',
+          options: [{ key:'a', de:`${cost} Euro`, en:`${cost} Euro`, ok:true }, { key:'b', de:`${cost+20} Euro`, en:`${cost+20} Euro`, ok:false }, { key:'c', de:`${Math.max(10,cost-20)} Euro`, en:`${Math.max(10,cost-20)} Euro`, ok:false }],
+          expDe:`Die Rechnung beträgt ${cost} Euro.`, expEn:`The bill is ${cost} euros.`
+        },
+        {
+          id:'h13', teil:3, num:13, maxPlays:2, type:'mc',
+          audio:`Hi! Das Buch in der Stadtbibliothek liegt bis ${d1} zur Abholung bereit.`,
+          audioEn:`Hi! The book at the city library is ready for pickup until ${DAYS_EN[d1]}.`,
+          qDe:'Bis wann kann man das Buch abholen?', qEn:'Until when can the book be picked up?',
+          options: [{ key:'a', de:`Bis ${d1}`, en:`Until ${DAYS_EN[d1]}`, ok:true }, { key:'b', de:'Nur heute', en:'Only today', ok:false }, { key:'c', de:'Nächsten Monat', en:'Next month', ok:false }],
+          expDe:`Es liegt bis ${d1} bereit.`, expEn:`Ready until ${DAYS_EN[d1]}.`
+        },
+        {
+          id:'h14', teil:3, num:14, maxPlays:2, type:'mc',
+          audio:`Guten Tag, hier ist das Bürgerbüro München. Bitte bringen Sie zur Abholung Ihren Reisepass mit.`,
+          audioEn:`Hello, this is the Munich Citizens' Office. Please bring your passport for pickup.`,
+          qDe:'Was soll man mitbringen?', qEn:'What should you bring?',
+          options: [{ key:'a', de:'Den Reisepass', en:'The passport', ok:true }, { key:'b', de:'Den Mietvertrag', en:'The lease', ok:false }, { key:'c', de:'Ein Foto', en:'A photo', ok:false }],
+          expDe:'Es heißt: „Bitte bringen Sie Ihren Reisepass mit.“', expEn:'Bring your passport.'
+        },
+        {
+          id:'h15', teil:3, num:15, maxPlays:2, type:'mc',
+          audio:`Hallo Mama, wir sind gut in München angekommen! Ich rufe dich heute um ${t2.num} Uhr an.`,
+          audioEn:`Hi Mom, we arrived safely in Munich! I will call you today at ${t2.num}.`,
+          qDe:'Wann ruft das Kind wieder an?', qEn:'When will they call again?',
+          options: [{ key:'a', de:`Um ${t2.num} Uhr`, en:`At ${t2.num}`, ok:true }, { key:'b', de:`Um ${t2.wrong1} Uhr`, en:`At ${t2.wrong1}`, ok:false }, { key:'c', de:`Um ${t2.wrong2} Uhr`, en:`At ${t2.wrong2}`, ok:false }],
+          expDe:`Der Anruf erfolgt um ${t2.num} Uhr.`, expEn:`The call is at ${t2.num}.`
+        }
+      ];
+
+      // Normalize randomized option letters
+      hoeren.forEach(q => {
+        if (q.type === 'mc') {
+          const letters = ['a','b','c'];
+          q.options = q.options.map((o, i) => ({ key: letters[i], de: o.de, en: o.en, ok: !!o.ok }));
+          q.answer = (q.options.find(o => o.ok) || q.options[0]).key;
+        }
+      });
+
+      // Lesen (15 items)
+      const emails = {
+        e1: {
+          title:`E-Mail 1 · Von ${fn1} an ${fn2}`,
+          de:`Hallo ${fn2},\n\nam ${d1} habe ich meine Party in ${st1}. Wir starten um ${t2.num} Uhr (${street}). Bitte bring ${partyItem.de} mit!\n\nLiebe Grüße\n${fn1}`,
+          en:`Hi ${fn2},\n\non ${DAYS_EN[d1]} I have my party in ${st1}. We start at ${t2.num} (${street}). Please bring ${partyItem.en}!\n\nBest,\n${fn1}`
+        },
+        e2: {
+          title:`E-Mail 2 · Von der VHS München`,
+          de:`Sehr geehrter Herr ${ln1},\n\nIhr Deutschkurs beginnt am ${d2} um 18:00 Uhr in Raum ${room}. Bitte bringen Sie Ihr Kursbuch mit.\n\nMit freundlichen Grüßen\nIhr VHS-Team`,
+          en:`Dear Mr. ${ln1},\n\nyour German course starts on ${DAYS_EN[d2]} at 6:00 PM in Room ${room}. Please bring your textbook.\n\nBest regards,\nYour VHS Team`
+        }
+      };
+      const lesenT1 = [
+        { id:'l1', num:1, qDe:`Die Party von ${fn1} ist am ${d1}.`, qEn:`${fn1}'s party is on ${DAYS_EN[d1]}.`, answer:'richtig', expDe:`Richtig! Sie ist am ${d1}.`, expEn:`True! On ${DAYS_EN[d1]}.` },
+        { id:'l2', num:2, qDe:`${fn2} soll einen Tisch mitbringen.`, qEn:`${fn2} should bring a table.`, answer:'falsch', expDe:`Falsch! ${fn2} soll ${partyItem.de} mitbringen.`, expEn:`False! ${partyItem.en}.` },
+        { id:'l3', num:3, qDe:`Der Deutschkurs beginnt um 18:00 Uhr.`, qEn:'The German course starts at 6:00 PM.', answer:'richtig', expDe:'Richtig! Beginn ist 18:00 Uhr.', expEn:'True! Starts at 6:00 PM.' },
+        { id:'l4', num:4, qDe:`Der Kurs ist in Raum 101.`, qEn:'The course is in Room 101.', answer:'falsch', expDe:`Falsch! Er ist in Raum ${room}.`, expEn:`False! Room ${room}.` },
+        { id:'l5', num:5, qDe:`Man soll ein Kursbuch mitbringen.`, qEn:'You should bring a textbook.', answer:'richtig', expDe:'Richtig! Bitte das Kursbuch mitbringen.', expEn:'True! Bring textbook.' }
+      ];
+      const lesenT2 = shuffle(rng, WEB_PAIRS).slice(0, 5).map((w, idx) => ({
+        id:`l${6+idx}`, num:6+idx, qDe:w.qDe, qEn:w.qEn,
+        aTitle:w.aT, aDe:w.aD, aEn:w.aE, bTitle:w.bT, bDe:w.bD, bEn:w.bE,
+        answer:w.ans, expDe:`Anzeige ${w.ans} passt am besten.`, expEn:`Ad ${w.ans} matches best.`
+      }));
+      const lesenT3 = shuffle(rng, SIGN_TEMPLATES).slice(0, 5).map((fn, idx) => {
+        const s = fn(rng);
+        return {
+          id:`l${11+idx}`, num:11+idx, ...s,
+          svg:`<svg viewBox="0 0 320 120" class="w-full max-w-sm rounded-xl border-2 border-slate-300 bg-white shadow-sm" xmlns="http://www.w3.org/2000/svg">
+            <rect width="320" height="30" fill="${s.color}"/>
+            <text x="160" y="20" text-anchor="middle" fill="#fff" font-size="13" font-weight="700" font-family="Inter,sans-serif">${s.title}</text>
+            <text x="160" y="56" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="700" font-family="Inter,sans-serif">${s.line1}</text>
+            <text x="160" y="79" text-anchor="middle" fill="#334155" font-size="13" font-weight="600" font-family="Inter,sans-serif">${s.line2}</text>
+            <text x="160" y="103" text-anchor="middle" fill="#64748b" font-size="11" font-family="Inter,sans-serif">${s.line3}</text>
+          </svg>`
+        };
+      });
+
+      // Schreiben
+      const formOrg = pick(rng, FORM_ORGS);
+      const emailSc = pick(rng, EMAIL_SCENARIOS);
+      const schreiben = {
+        org: formOrg, fn: fn1, ln: ln1, age: String(age), zipCity: `${zip} München`, country: country.de, countryEn: country.en,
+        pay: rng() > 0.5 ? 'bar' : 'Karte',
+        rec: emailSc.rec, occ: emailSc.occ, occEn: emailSc.en, day: d1, time: t2.num, street
+      };
+
+      // Sprechen
+      const partPool = shuffle(rng, FIRST_NAMES).slice(0, 3);
+      const partColors = ['#2563eb','#9333ea','#ea580c'];
+      const sprechen = {
+        partners: partPool.map((n, i) => {
+          const c = pick(rng, COUNTRIES);
+          const s = pick(rng, STATIONS);
+          return { name:n, color:partColors[i], from:c.de, line:`Hallo! Ich heiße ${n}. Ich komme aus ${c.de} und wohne in München-${s}. Mein Hobby ist Musik und Sport.` };
+        }),
+        t2: shuffle(rng, SPEAK_CARDS_T2).slice(0, 3),
+        t3: shuffle(rng, SPEAK_CARDS_T3).slice(0, 3)
+      };
+
+      return { id: testId, topic, hoeren, emails, lesenT1, lesenT2, lesenT3, schreiben, sprechen };
+    }
+
+    // =========================================================================
+    // GLOBAL APP STATE
+    // =========================================================================
+    const STORAGE_KEY = 'goethe_a1_100_records_v3';
+    const SEEN_VERSION_KEY = 'goethe_a1_seen_version';
+    const PREF_VERSION_KEY = 'goethe_a1_pref_version';
+    const LATEST_VERSION = 'v3.1';
+    let activeLang = 'de';
+    let activeLevel = 'A1';
+    const LANG_META = {
+      de: { name: 'Deutsch', liveLevels: ['A1'] },
+      en: { name: 'English (TOEFL / IELTS / CEFR)', liveLevels: [] },
+      fr: { name: 'Français', liveLevels: [] },
+      es: { name: 'Español', liveLevels: [] },
+      it: { name: 'Italiano', liveLevels: [] }
+    };
+    const VERSIONS = [
+      {
+        version: 'v3.1',
+        date: 'Dec 27, 2026',
+        title: 'Added English Language Option (TOEFL / IELTS Ready)',
+        latest: true,
+        changes: [
+          'Added English to the top Language Switcher, prepared for TOEFL, IELTS, and CEFR (A1–C2) modules.',
+          'Updated version badge and changelog history.'
+        ]
+      },
+      {
+        version: 'v3.0',
+        date: 'Dec 27, 2026',
+        title: 'LingoBingo.com Multi-Language & CEFR Level Architecture',
+        changes: [
+          'Rebranded the portal to LingoBingo.com, ready for Cloudflare Pages deployment (rename to index.html).',
+          'Added a top Language Switcher (Deutsch live; Français, Español, Italiano coming soon).',
+          'Added a CEFR Level Selector (A1 live with 100 tests; A2, B1, B2, C1, C2 ready for expansion).'
+        ]
+      },
+      {
+        version: 'v2.4',
+        date: 'Dec 26, 2026',
+        title: 'Versioning Page & First-Time Update Pop-up',
+        changes: [
+          'Added a Version History & Changelog modal accessible from the top header badge.',
+          'Added a one-time "What\'s New" pop-up that appears automatically after an update.',
+          'Added support for choosing a preferred version label while keeping the latest version as default.',
+          'Added stable single-link hosting guidance so shared URLs stay fixed across updates.'
+        ]
+      },
+      {
+        version: 'v2.3',
+        date: 'Dec 26, 2026',
+        title: 'Performance Progress & Diagnostic Summary on Hub',
+        changes: [
+          'Moved the Records Drawer and live embedded Test History table to the opening page (#hub).',
+          'Added Strong / OK / Weakness diagnostic cards, inline SVG progress chart, and module deltas.',
+          'Added Load Sample Progress Data and Clear Sample Data preview buttons.'
+        ]
+      },
+      {
+        version: 'v2.2',
+        date: 'Dec 25, 2026',
+        title: 'All 100 Unique Model Tests + Pause Timer',
+        changes: [
+          'Activated all 100 model tests (#test-1 to #test-100) via a seeded Munich-themed generator.',
+          'Added a prominent Pause Timer / Resume Timer button next to the 80:00 countdown.'
+        ]
+      },
+      {
+        version: 'v2.1',
+        date: 'Dec 24, 2026',
+        title: 'Authentic Hören Rules & 100-Test Hub',
+        changes: [
+          'Enforced real Goethe A1 audio play limits (Teil 1: 2x, Teil 2: 1x, Teil 3: 2x).',
+          'Added Continuous Exam Audio mode with a 30-second answering pause bar.'
+        ]
+      },
+      {
+        version: 'v1.0',
+        date: 'Dec 22, 2026',
+        title: 'Initial Modelltest 1 (München Edition)',
+        changes: [
+          'Released Hören, Lesen (inline SVG signs), Schreiben, and Sprechen (4-person table + voice recorder).',
+          'Added per-question EN translation toggles and client-side grading with inline feedback.'
+        ]
+      }
+    ];
+    const TOTAL_SECONDS = 80 * 60;
+    let currentTest = null;
+    let remainingSeconds = TOTAL_SECONDS;
+    let timerInterval = null;
+    let isPaused = false;
+    let isGraded = false;
+    let hubFilter = 'all';
+    const audioPlayCounts = {};
+    const continuousState = { active:false, paused:false, queue:[], index:0, inPauseGap:false, pauseRemaining:30, pauseInterval:null };
+    const recorders = {}, audioChunks = {}, recordedUrls = {};
+
+    // =========================================================================
+    // ROUTING
+    // =========================================================================
+    function handleRoute() {
+      const hash = (window.location.hash || '#hub').toLowerCase();
+      stopAllAudio();
+      clearInterval(timerInterval);
+      timerInterval = null;
+
+      if (hash === '#versions') {
+        showHub();
+        openVersionsModal();
+        return;
+      }
+      if (/^#test-(\d+)$/.test(hash)) {
+        const id = parseInt(hash.replace('#test-', ''), 10);
+        if (id >= 1 && id <= 100) {
+          openExam(id);
+          return;
+        }
+      }
+      showHub();
+    }
+    window.addEventListener('hashchange', handleRoute);
+
+    function showHub() {
+      document.getElementById('hubHeader').classList.remove('hidden');
+      document.getElementById('examHeader').classList.add('hidden');
+      document.getElementById('view-hub').classList.remove('hidden');
+      document.getElementById('view-exam').classList.add('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      updateHubStats();
+      renderHubGrid();
+    }
+
+    function openExam(testId) {
+      currentTest = generateTest(testId);
+      isGraded = false;
+      isPaused = false;
+      remainingSeconds = TOTAL_SECONDS;
+      Object.keys(audioPlayCounts).forEach(k => delete audioPlayCounts[k]);
+
+      document.getElementById('hubHeader').classList.add('hidden');
+      document.getElementById('examHeader').classList.remove('hidden');
+      document.getElementById('view-hub').classList.add('hidden');
+      document.getElementById('view-exam').classList.remove('hidden');
+      document.getElementById('pauseOverlay').classList.add('hidden');
+      document.getElementById('pauseBtnLabel').textContent = '⏸ Pause Timer';
+      document.getElementById('score-summary').classList.add('hidden');
+      document.getElementById('summaryNavLink').classList.add('hidden');
+
+      document.getElementById('toolbarTestBadge').textContent = `Modelltest ${testId} / 100`;
+      document.getElementById('toolbarTestTopic').textContent = currentTest.topic;
+      document.getElementById('examBadge').textContent = `LIVE • #test-${testId} · ${currentTest.topic}`;
+      document.getElementById('examHeading').textContent = `Goethe-Zertifikat A1 · Modelltest ${testId}`;
+      document.getElementById('footerReadyTitle').textContent = `Fertig mit Modelltest ${testId}?`;
+
+      renderModerators();
+      renderHoeren();
+      renderLesen();
+      renderSchreiben();
+      renderSprechen();
+      updateHubStats();
+      startTimer();
+      window.scrollTo(0, 0);
+    }
+
+    // =========================================================================
+    // HUB RENDERING
+    // =========================================================================
+    function setHubFilter(f) {
+      hubFilter = f;
+      document.querySelectorAll('.hub-tab').forEach(b => {
+        const active = b.dataset.filter === f;
+        b.className = `hub-tab px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${active ? 'bg-navy text-white' : 'text-slate-600 hover:bg-slate-100'}`;
+      });
+      renderHubGrid();
+    }
+
+    function setActiveLang(lang) {
+      activeLang = lang;
+      document.querySelectorAll('.lb-lang-btn').forEach(b => {
+        const isAct = b.dataset.lang === lang;
+        b.className = `lb-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold transition ${isAct ? 'bg-navy text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`;
+      });
+      const meta = LANG_META[lang];
+      const badge = document.getElementById('hubSectionBadge');
+      if (badge) badge.textContent = `${meta.name} · ${activeLevel}`;
+      renderHubGrid();
+    }
+
+    function setActiveLevel(lvl) {
+      activeLevel = lvl;
+      document.querySelectorAll('.lb-lvl-btn').forEach(b => {
+        const isAct = b.dataset.level === lvl;
+        b.className = `lb-lvl-btn px-3 py-1 rounded-lg text-xs font-bold transition ${isAct ? 'bg-teal-600 text-white' : 'bg-slate-100 text-slate-500 hover:bg-slate-200'}`;
+      });
+      const meta = LANG_META[activeLang];
+      const badge = document.getElementById('hubSectionBadge');
+      if (badge) badge.textContent = `${meta.name} · ${lvl}`;
+      renderHubGrid();
+    }
+
+    function updateHubStats() {
+      const recs = loadRecords();
+      const hubBadge = document.getElementById('hubRecordsBadge');
+      if (hubBadge) hubBadge.textContent = recs.length;
+      document.getElementById('statCompleted').textContent = recs.length;
+      if (recs.length) {
+        const avg = Math.round(recs.reduce((s, r) => s + r.total, 0) / recs.length);
+        document.getElementById('statAvgScore').textContent = `${avg}%`;
+      } else {
+        document.getElementById('statAvgScore').textContent = '—';
+      }
+      renderDiagnosticSummary(recs);
+      renderEmbeddedRecords(recs);
+    }
+
+    // =========================================================================
+    // DIAGNOSTIC SUMMARY, PROGRESS CHART & EMBEDDED RECORDS (#hub)
+    // =========================================================================
+    const SUB_SKILL_LABELS = {
+      h1: 'Hören Teil 1 (2x)',
+      h2: 'Hören Teil 2 (1x)',
+      h3: 'Hören Teil 3 (2x)',
+      l1: 'Lesen Teil 1 (E-Mails)',
+      l2: 'Lesen Teil 2 (Websites)',
+      l3: 'Lesen Teil 3 (Signs)',
+      s1: 'Schreiben Formular',
+      s2: 'Schreiben E-Mail',
+      sp: 'Sprechen'
+    };
+
+    const SUB_SKILL_TIPS = {
+      h1: 'Listen carefully for times, prices, and locations on the first play; confirm on the second play.',
+      h2: 'Part 2 plays only once! Pre-read the statement keywords before pressing play.',
+      h3: 'Focus on the reason for the voicemail message and any numbers or days mentioned.',
+      l1: 'Underline days, times, and room numbers in both emails before picking Richtig/Falsch.',
+      l2: 'Match the exact user need (e.g. weekend vs. weekday, rent vs. buy) to the ad.',
+      l3: 'Watch for negative phrasing on Munich signs (z. B. außer Betrieb, verboten, nur Barzahlung).',
+      s1: 'Double-check spelling of names, postal codes, and payment method from the prompt.',
+      s2: 'Always include a greeting, closing, and all 3 bullet points (~30 words).',
+      sp: 'Practice polite requests ("Können Sie bitte…?") and record your answers aloud.'
+    };
+
+    function getSkillPct(rec, key) {
+      if (rec.subSkills && rec.subSkills[key]) {
+        const s = rec.subSkills[key];
+        return s.max ? Math.round((s.score / s.max) * 100) : 0;
+      }
+      if (key.startsWith('h')) return Math.round((rec.hoeren / 25) * 100);
+      if (key.startsWith('l')) return Math.round((rec.lesen / 25) * 100);
+      if (key.startsWith('s')) return Math.round((rec.schreiben / 25) * 100);
+      return Math.round((rec.sprechen / 25) * 100);
+    }
+
+    function renderDiagnosticSummary(recs) {
+      const box = document.getElementById('hubDiagnosticSection');
+      if (!box) return;
+
+      if (!recs.length) {
+        box.innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 text-center">
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-teal-50 border border-teal-200 flex items-center justify-center text-teal-700 font-bold text-xl">📊</div>
+            <h3 class="text-lg font-extrabold text-navy">Performance Progress &amp; Diagnostic Summary</h3>
+            <p class="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
+              Complete any model test to unlock your Strong Points, Developing Points, Weakness Areas, and Progress Chart — or preview it now with sample data.
+            </p>
+            <div class="mt-4 flex flex-wrap justify-center gap-2">
+              <button type="button" onclick="loadSampleProgress()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-teal-600 hover:bg-teal-700 text-white shadow transition">
+                Load Sample Progress Data
+              </button>
+              <a href="#test-1" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy hover:bg-navy-mid text-white transition">
+                Take Modelltest 1 →
+              </a>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const chronological = recs.slice().reverse();
+      const count = chronological.length;
+      const avg = Math.round(chronological.reduce((s, r) => s + r.total, 0) / count);
+      const passedCount = chronological.filter(r => r.passed).length;
+      const passRate = Math.round((passedCount / count) * 100);
+      const best = Math.max(...chronological.map(r => r.total));
+      const first = chronological[0];
+      const latest = chronological[count - 1];
+      const trendDelta = latest.total - first.total;
+      const trendText = count === 1 ? 'First attempt' : `${trendDelta >= 0 ? '+' : ''}${trendDelta} pts vs. #1`;
+      const hasSample = recs.some(r => r.isSample);
+
+      // Sub-skill averages
+      const skillKeys = Object.keys(SUB_SKILL_LABELS);
+      const skillStats = skillKeys.map(k => {
+        const avgPct = Math.round(chronological.reduce((s, r) => s + getSkillPct(r, k), 0) / count);
+        const initPct = getSkillPct(first, k);
+        const latestPct = getSkillPct(latest, k);
+        return { key: k, label: SUB_SKILL_LABELS[k], avgPct, initPct, latestPct, delta: latestPct - initPct, tip: SUB_SKILL_TIPS[k] };
+      });
+
+      const strong = skillStats.filter(s => s.avgPct >= 80).sort((a, b) => b.avgPct - a.avgPct);
+      const ok = skillStats.filter(s => s.avgPct >= 60 && s.avgPct < 80).sort((a, b) => b.avgPct - a.avgPct);
+      const weak = skillStats.filter(s => s.avgPct < 60).sort((a, b) => a.avgPct - b.avgPct);
+
+      // Initial errors vs Recent improvements
+      const modDefs = [
+        { name: 'Hören', key: 'hoeren', color: '#0284c7' },
+        { name: 'Lesen', key: 'lesen', color: '#0f766e' },
+        { name: 'Schreiben', key: 'schreiben', color: '#4f46e5' },
+        { name: 'Sprechen', key: 'sprechen', color: '#d97706' }
+      ];
+      const initialWeakSkills = skillStats.filter(s => s.initPct < 65).slice(0, 3);
+      const improvedSkills = skillStats.filter(s => s.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
+
+      // Build inline SVG Progress Line Chart
+      const chartW = 640, chartH = 190, padL = 36, padR = 16, padT = 18, padB = 28;
+      const plotW = chartW - padL - padR, plotH = chartH - padT - padB;
+      const xStep = count > 1 ? plotW / (count - 1) : 0;
+      const pts = chronological.map((r, i) => {
+        const x = count > 1 ? padL + i * xStep : padL + plotW / 2;
+        const y = padT + plotH - (r.total / 100) * plotH;
+        return { x, y, r };
+      });
+      const polyPoints = pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+      const passY = padT + plotH - 0.6 * plotH;
+      const chartSvg = `
+        <svg viewBox="0 0 ${chartW} ${chartH}" class="w-full h-auto" role="img" aria-label="Score progress chart">
+          <line x1="${padL}" y1="${padT}" x2="${chartW-padR}" y2="${padT}" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+          <line x1="${padL}" y1="${passY}" x2="${chartW-padR}" y2="${passY}" stroke="#0f766e" stroke-dasharray="5,4" stroke-width="1.5"/>
+          <text x="${chartW-padR-2}" y="${passY-5}" text-anchor="end" font-size="10" font-weight="700" fill="#0f766e">Pass (60%)</text>
+          <line x1="${padL}" y1="${padT+plotH}" x2="${chartW-padR}" y2="${padT+plotH}" stroke="#cbd5e1"/>
+          <text x="${padL-6}" y="${padT+4}" text-anchor="end" font-size="10" fill="#64748b">100</text>
+          <text x="${padL-6}" y="${passY+4}" text-anchor="end" font-size="10" fill="#0f766e">60</text>
+          <text x="${padL-6}" y="${padT+plotH+4}" text-anchor="end" font-size="10" fill="#64748b">0</text>
+          ${count > 1 ? `<polyline fill="none" stroke="#0f766e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polyPoints}"/>` : ''}
+          ${pts.map(p => `
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5" fill="${p.r.passed ? '#0f766e' : '#e11d48'}" stroke="#fff" stroke-width="2"/>
+            <text x="${p.x.toFixed(1)}" y="${(p.y-10).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${p.r.total}</text>
+            <text x="${p.x.toFixed(1)}" y="${chartH-8}" text-anchor="middle" font-size="10" fill="#64748b">T${p.r.num}</text>
+          `).join('')}
+        </svg>`;
+
+      box.innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="text-lg sm:text-xl font-extrabold text-navy">Performance Progress &amp; Diagnostic Summary</h3>
+              <p class="text-xs text-slate-500">Live analytics across ${count} completed ${count === 1 ? 'test' : 'tests'} stored in your browser.</p>
+            </div>
+            ${hasSample ? `<button type="button" onclick="clearSampleProgress()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">Clear Sample Data</button>` : ''}
+          </div>
+
+          <!-- Overall Metrics Row -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-navy">${count}<span class="text-xs font-semibold text-slate-400">/100</span></div>
+              <div class="text-[10px] font-bold uppercase text-slate-500">Completed</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-navy">${avg}%</div>
+              <div class="text-[10px] font-bold uppercase text-slate-500">Average Score</div>
+            </div>
+            <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-teal-700">${passRate}%</div>
+              <div class="text-[10px] font-bold uppercase text-teal-700">Pass Rate</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              <div class="text-xl font-black text-navy">${best}%</div>
+              <div class="text-[10px] font-bold uppercase text-slate-500">Best Score</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center col-span-2 sm:col-span-1">
+              <div class="text-xl font-black ${trendDelta >= 0 ? 'text-teal-700' : 'text-rose-600'}">${count === 1 ? '—' : `${trendDelta >= 0 ? '+' : ''}${trendDelta}`}</div>
+              <div class="text-[10px] font-bold uppercase text-slate-500">Trend (${trendText})</div>
+            </div>
+          </div>
+
+          <!-- Three Color-Coded Diagnostic Cards -->
+          <div class="grid md:grid-cols-3 gap-3.5">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-extrabold text-emerald-900">Strong Points (≥ 80%)</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900">${strong.length}</span>
+              </div>
+              ${strong.length ? `<ul class="space-y-2 text-xs text-emerald-900">${strong.map(s => `<li><strong>${s.label} — ${s.avgPct}%</strong><div class="text-emerald-800/80 text-[11px]">Great consistency! Keep maintaining this strength.</div></li>`).join('')}</ul>`
+                : `<p class="text-xs text-emerald-800/70 italic">No sub-skills at 80%+ yet. Keep practicing!</p>`}
+            </div>
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-extrabold text-amber-900">OK / Developing (60–79%)</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">${ok.length}</span>
+              </div>
+              ${ok.length ? `<ul class="space-y-2 text-xs text-amber-900">${ok.map(s => `<li><strong>${s.label} — ${s.avgPct}%</strong><div class="text-amber-800/80 text-[11px]">${s.tip}</div></li>`).join('')}</ul>`
+                : `<p class="text-xs text-amber-800/70 italic">None in the 60–79% band right now.</p>`}
+            </div>
+            <div class="rounded-2xl bg-rose-50 border border-rose-200 p-4">
+              <div class="flex items-center justify-between mb-2">
+                <h4 class="text-sm font-extrabold text-rose-900">Weakness Areas (&lt; 60%)</h4>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-200 text-rose-900">${weak.length}</span>
+              </div>
+              ${weak.length ? `<ul class="space-y-2 text-xs text-rose-900">${weak.map(s => `<li><strong>${s.label} — ${s.avgPct}%</strong><div class="text-rose-800/80 text-[11px]">${s.tip}</div></li>`).join('')}</ul>`
+                : `<p class="text-xs text-rose-800/70 italic">No sub-skills below 60%. Fantastic work!</p>`}
+            </div>
+          </div>
+
+          <!-- Progress Over Time Chart + Initial vs Recent Breakdown -->
+          <div class="grid lg:grid-cols-5 gap-4 pt-2 border-t border-slate-100">
+            <div class="lg:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <div class="text-xs font-bold text-navy mb-2">Score Progression Across Completed Tests</div>
+              ${chartSvg}
+            </div>
+            <div class="lg:col-span-2 space-y-3 text-xs">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                <div class="font-bold text-navy mb-1">Initial Errors (Test #${first.num})</div>
+                <p class="text-slate-600">${initialWeakSkills.length ? initialWeakSkills.map(s => `${s.label} (${s.initPct}%)`).join(', ') : 'Strong start across all sub-skills!'}</p>
+              </div>
+              <div class="bg-teal-50 border border-teal-200 rounded-xl p-3.5">
+                <div class="font-bold text-teal-900 mb-1">Improvements Made (Latest: Test #${latest.num})</div>
+                <p class="text-teal-800">${improvedSkills.length ? improvedSkills.map(s => `${s.label} (+${s.delta}%)`).join(', ') : 'Take another test to track module improvements.'}</p>
+              </div>
+              <div class="bg-white border border-slate-200 rounded-xl p-3.5 space-y-1.5">
+                <div class="font-bold text-navy mb-1">Module Delta (Initial → Latest)</div>
+                ${modDefs.map(m => {
+                  const a = first[m.key], b = latest[m.key], d = b - a;
+                  return `<div class="flex justify-between"><span>${m.name}</span><span class="font-mono font-bold">${a} → ${b}/25 <span class="${d >= 0 ? 'text-teal-700' : 'text-rose-600'}">(${d >= 0 ? '+' : ''}${d})</span></span></div>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderEmbeddedRecords(recs) {
+      const box = document.getElementById('hubEmbeddedRecords');
+      if (!box) return;
+      const preview = recs.slice(0, 6);
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-navy">Test History &amp; Records</h3>
+            <p class="text-xs text-slate-500">All saved attempts with timestamp, duration, module scores, and pass/fail status.</p>
+          </div>
+          <button type="button" onclick="openRecordsModal()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-navy hover:bg-navy-mid text-white transition">
+            Open Records Drawer (${recs.length})
+          </button>
+        </div>
+        ${!preview.length
+          ? `<div class="text-center py-6 text-sm text-slate-400 bg-slate-50 rounded-xl border border-dashed border-slate-300">No completed tests recorded yet. Start any test below or load sample progress data above.</div>`
+          : `<div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse">
+              <thead><tr class="border-b border-slate-200 text-slate-500 uppercase text-[10px]">
+                <th class="py-2 pr-3">Test</th><th class="py-2 pr-3">Timestamp</th><th class="py-2 pr-3">Duration</th>
+                <th class="py-2 pr-3">H / L / Sch / Sp</th><th class="py-2 pr-3">Total</th><th class="py-2">Status</th>
+              </tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                ${preview.map(r => `<tr>
+                  <td class="py-2.5 pr-3 font-bold text-navy"><a href="#test-${r.num}" class="hover:text-teal-700 hover:underline">Modelltest ${r.num}</a></td>
+                  <td class="py-2.5 pr-3 text-slate-600">${r.timestamp}${r.isSample ? ' <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-slate-200 text-slate-600">SAMPLE</span>' : ''}</td>
+                  <td class="py-2.5 pr-3 font-mono text-slate-600">${r.duration}</td>
+                  <td class="py-2.5 pr-3 font-mono text-slate-700">${r.hoeren} / ${r.lesen} / ${r.schreiben} / ${r.sprechen}</td>
+                  <td class="py-2.5 pr-3 font-extrabold text-navy">${r.total}/100</td>
+                  <td class="py-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.passed ? 'bg-teal-100 text-teal-800' : 'bg-rose-100 text-rose-800'}">${r.passed ? 'PASS' : 'FAIL'}</span></td>
+                </tr>`).join('')}
+              </tbody>
+            </table></div>`}`;
+    }
+
+    function loadSampleProgress() {
+      const existing = loadRecords().filter(r => !r.isSample);
+      const samples = [
+        {
+          testId:'test-4', num:4, timestamp:'26.12.2026, 20:15:00', duration:'64:20', isSample:true,
+          hoeren:21, lesen:22, schreiben:21, sprechen:20, total:84, passed:true,
+          subSkills:{ h1:{score:6,max:6}, h2:{score:3,max:4}, h3:{score:4,max:5}, l1:{score:5,max:5}, l2:{score:4,max:5}, l3:{score:5,max:5}, s1:{score:10,max:10}, s2:{score:11,max:15}, sp:{score:20,max:25} }
+        },
+        {
+          testId:'test-3', num:3, timestamp:'24.12.2026, 18:40:12', duration:'71:05', isSample:true,
+          hoeren:18, lesen:20, schreiben:17, sprechen:18, total:73, passed:true,
+          subSkills:{ h1:{score:5,max:6}, h2:{score:2,max:4}, h3:{score:4,max:5}, l1:{score:4,max:5}, l2:{score:4,max:5}, l3:{score:4,max:5}, s1:{score:8,max:10}, s2:{score:9,max:15}, sp:{score:18,max:25} }
+        },
+        {
+          testId:'test-2', num:2, timestamp:'21.12.2026, 15:10:45', duration:'76:50', isSample:true,
+          hoeren:13, lesen:17, schreiben:15, sprechen:17, total:62, passed:true,
+          subSkills:{ h1:{score:4,max:6}, h2:{score:1,max:4}, h3:{score:3,max:5}, l1:{score:4,max:5}, l2:{score:3,max:5}, l3:{score:3,max:5}, s1:{score:6,max:10}, s2:{score:9,max:15}, sp:{score:17,max:25} }
+        },
+        {
+          testId:'test-1', num:1, timestamp:'18.12.2026, 11:05:30', duration:'79:12', isSample:true,
+          hoeren:11, lesen:14, schreiben:12, sprechen:15, total:52, passed:false,
+          subSkills:{ h1:{score:3,max:6}, h2:{score:1,max:4}, h3:{score:2,max:5}, l1:{score:3,max:5}, l2:{score:3,max:5}, l3:{score:2,max:5}, s1:{score:6,max:10}, s2:{score:6,max:15}, sp:{score:15,max:25} }
+        }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...samples, ...existing]));
+      updateHubStats();
+      renderHubGrid();
+      showToast('Sample progress data loaded!');
+    }
+
+    function clearSampleProgress() {
+      const cleaned = loadRecords().filter(r => !r.isSample);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(cleaned));
+      updateHubStats();
+      renderHubGrid();
+      showToast('Sample data removed.');
+    }
+
+    function renderHubGrid() {
+      const grid = document.getElementById('hubGrid');
+      const meta = LANG_META[activeLang] || LANG_META.de;
+      if (!meta.liveLevels.includes(activeLevel)) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center space-y-2">
+          <div class="text-2xl">🚀</div>
+          <h3 class="text-lg font-extrabold text-navy">${meta.name} · ${activeLevel} — Coming Soon on EinLingo</h3>
+          <p class="text-xs text-slate-500 max-w-md mx-auto">This language &amp; CEFR level slot is ready for future expansion. Switch back to <strong>Deutsch → A1</strong> to practice all 100 live model tests.</p>
+          <button type="button" onclick="setActiveLang('de'); setActiveLevel('A1');" class="mt-2 px-4 py-2 rounded-xl text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow transition">Back to Deutsch A1 (Live) →</button>
+        </div>`;
+        return;
+      }
+      const q = (document.getElementById('hubSearch')?.value || '').trim().toLowerCase();
+      const recs = loadRecords();
+      const bestByTest = {};
+      recs.forEach(r => { if (!bestByTest[r.testId] || r.total > bestByTest[r.testId]) bestByTest[r.testId] = r.total; });
+
+      let html = '';
+      for (let i = 1; i <= 100; i++) {
+        const topic = TOPICS[(i - 1) % TOPICS.length];
+        const done = bestByTest[`test-${i}`] !== undefined;
+        if (hubFilter === 'completed' && !done) continue;
+        if (hubFilter === 'notstarted' && done) continue;
+        if (q && !String(i).includes(q) && !topic.toLowerCase().includes(q)) continue;
+
+        html += `
+          <a href="#test-${i}" class="group bg-white rounded-2xl border ${done ? 'border-teal-500/70' : 'border-slate-200 hover:border-teal-500'} p-4 flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md">
+            <div class="flex items-start justify-between gap-2 mb-2.5">
+              <span class="text-xs font-extrabold text-teal-700">#${String(i).padStart(2,'0')}</span>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${done ? 'bg-teal-100 text-teal-800' : 'bg-slate-100 text-slate-600'}">
+                ${done ? `Best: ${bestByTest[`test-${i}`]}%` : 'LIVE'}
+              </span>
+            </div>
+            <div>
+              <div class="font-bold text-navy text-sm group-hover:text-teal-700 transition">Modelltest ${i}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5 truncate">${topic}</div>
+            </div>
+          </a>`;
+      }
+      grid.innerHTML = html || `<div class="col-span-full bg-white rounded-2xl border border-slate-200 p-10 text-center text-sm text-slate-400">No tests match your filter.</div>`;
+    }
+
+    // =========================================================================
+    // RENDER MODULES
+    // =========================================================================
+    function renderModerators() {
+      const mods = {
+        hoeren: { role:'Prüfungsleiterin · Hören', de:`„Willkommen zu Modelltest ${currentTest.id}! Teil 1 und 3 hören Sie zweimal, Teil 2 nur einmal. Nutzen Sie ‚Start Continuous Exam Audio‘ für den echten Prüfungsablauf.“`, en:`"Welcome to Model Test ${currentTest.id}! Parts 1 and 3 play twice, Part 2 only once. Use Continuous Exam Audio for the real exam flow."` },
+        lesen: { role:'Prüfungsleiterin · Lesen', de:'„Nun folgt das Modul Lesen. Lesen Sie die E-Mails, Webseiten und Schilder in Ruhe und wählen Sie die richtige Antwort.“', en:'"Now comes the Reading module. Read the emails, websites, and signs carefully and choose the right answer."' },
+        schreiben: { role:'Prüfungsleiterin · Schreiben', de:'„Füllen Sie zuerst das Formular aus und schreiben Sie danach eine kurze E-Mail mit ca. 30 Wörtern.“', en:'"First complete the form, then write a short email of around 30 words."' },
+        sprechen: { role:'Prüfungsleiterin · Sprechen', de:'„In der Gruppenprüfung sitzen heute drei Partner mit Ihnen am Tisch. Hören Sie die Beispiele und nehmen Sie Ihre Antwort auf.“', en:'"Three partners sit at the table with you today. Listen to their examples and record your own answer."' }
+      };
+      Object.keys(mods).forEach(k => {
+        const m = mods[k];
+        document.getElementById(`mod-${k}`).innerHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex gap-3.5 items-start">
+            <div class="w-11 h-11 rounded-full bg-navy/10 flex items-center justify-center shrink-0 overflow-hidden border border-slate-200">
+              <svg viewBox="0 0 64 64" class="w-11 h-11"><circle cx="32" cy="32" r="32" fill="#e2e8f0"/><circle cx="32" cy="24" r="11" fill="#f1c27d"/><path d="M18 22c0-9 6-14 14-14s14 5 14 14c-4-4-10-6-14-6s-10 2-14 6z" fill="#334155"/><path d="M14 58c2-12 10-18 18-18s16 6 18 18" fill="#0f172a"/></svg>
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div><span class="font-bold text-navy text-sm">Frau Dr. Weber</span><span class="text-xs text-slate-500 ml-1.5">${m.role}</span></div>
+                <div class="flex gap-1.5">
+                  <button type="button" onclick="speakText('${escapeJS(m.de.replace(/[„“]/g,''))}')" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300">▶ Play</button>
+                  <button type="button" onclick="pauseOrResumeSimple()" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 border border-slate-300">⏸</button>
+                  <button type="button" onclick="toggleEn('en-mod-${k}')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button>
+                </div>
+              </div>
+              <p class="text-sm text-slate-700 mt-1 italic">${m.de}</p>
+              <div id="en-mod-${k}" class="hidden en-box mt-2 px-3 py-1.5 rounded-r-lg text-xs text-slate-700">${m.en}</div>
+            </div>
+          </div>`;
+      });
+    }
+
+    function renderHoeren() {
+      let html = '', lastTeil = 0;
+      currentTest.hoeren.forEach(q => {
+        if (q.teil !== lastTeil) {
+          lastTeil = q.teil;
+          html += `<div class="bg-slate-200/75 border border-slate-300 rounded-xl px-4 py-2 font-bold text-navy text-xs sm:text-sm">${
+            q.teil === 1 ? 'Teil 1 · Kurze Gespräche (Max. 2x anhören)' :
+            q.teil === 2 ? 'Teil 2 · Durchsagen (NUR 1x anhören!)' :
+                           'Teil 3 · Telefonnachrichten (Max. 2x anhören)'}</div>`;
+        }
+        const used = audioPlayCounts[q.id] || 0;
+        const done = used >= q.maxPlays;
+        const choices = q.type === 'mc'
+          ? `<div class="grid sm:grid-cols-3 gap-2">${q.options.map(o => `<label class="flex items-start gap-2 p-2.5 rounded-xl border border-slate-200 hover:border-teal-500 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="${o.key}" class="mt-0.5"/><span><strong>${o.key})</strong> ${o.de}</span></label>`).join('')}</div>`
+          : `<div class="flex gap-3 max-w-md"><label class="flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="richtig"/> Richtig</label><label class="flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="falsch"/> Falsch</label></div>`;
+        const enOpts = q.type === 'mc' ? q.options.map(o => `<div><strong>${o.key})</strong> ${o.en}</div>`).join('') : '(True / False)';
+        html += `<article id="card-${q.id}" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex justify-between gap-2 mb-2.5">
+            <h4 class="font-bold text-navy text-sm sm:text-base"><span class="bg-navy/10 text-navy text-xs px-2 py-0.5 rounded mr-1.5">${q.num}</span>${q.qDe}</h4>
+            <button type="button" onclick="toggleEn('en-${q.id}')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button>
+          </div>
+          <div id="en-${q.id}" class="hidden en-box mb-3 px-3 py-2 rounded-r-lg text-xs"><strong>${q.qEn}</strong>${enOpts}</div>
+          <div class="flex flex-wrap items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl p-2.5 mb-3">
+            <button id="playbtn-${q.id}" type="button" onclick="playHoerenItem('${q.id}')" ${done ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold ${done ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-navy hover:bg-navy-mid text-white'}">${done ? 'Play Limit Reached' : '▶ Play Audio'}</button>
+            <span id="counter-${q.id}" class="text-[11px] font-mono font-bold px-2 py-1 rounded border ${done ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-navy border-slate-300'}">${used}/${q.maxPlays}</span>
+            <button type="button" onclick="pauseOrResumeSimple()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300">⏸ Pause</button>
+            <button type="button" onclick="stopAllAudio()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300">■ Stop</button>
+            <button type="button" onclick="toggleEn('tr-${q.id}')" class="ml-auto text-[11px] text-slate-500 underline">Transcript</button>
+          </div>
+          <div id="tr-${q.id}" class="hidden mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs">„${q.audio}“<div class="text-slate-500 italic mt-1">${q.audioEn}</div></div>
+          ${choices}
+          <div id="fb-${q.id}" class="hidden mt-3"></div>
+        </article>`;
+      });
+      document.getElementById('hoeren-container').innerHTML = html;
+    }
+
+    function renderLesen() {
+      let html = `<div class="bg-slate-200/75 border border-slate-300 rounded-xl px-4 py-2 font-bold text-navy text-xs sm:text-sm">Teil 1 · E-Mails lesen (Fragen 1–5)</div><div class="grid md:grid-cols-2 gap-4">`;
+      ['e1','e2'].forEach(k => {
+        const em = currentTest.emails[k];
+        html += `<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-2">
+            <span class="text-xs font-bold uppercase text-teal-700">${em.title}</span>
+            <button type="button" onclick="toggleEn('en-${k}')" class="px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button>
+          </div>
+          <p class="text-sm text-slate-700 whitespace-pre-line">${em.de}</p>
+          <div id="en-${k}" class="hidden en-box mt-2 px-3 py-2 rounded-r-lg text-xs whitespace-pre-line">${em.en}</div>
+        </div>`;
+      });
+      html += `</div>`;
+      currentTest.lesenT1.forEach(q => {
+        html += `<article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex justify-between gap-2 mb-2"><h4 class="font-semibold text-navy text-sm"><span class="bg-navy/10 text-navy text-xs px-2 py-0.5 rounded mr-1.5">${q.num}</span>${q.qDe}</h4><button type="button" onclick="toggleEn('en-${q.id}')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button></div>
+          <div id="en-${q.id}" class="hidden en-box mb-2 px-3 py-1.5 rounded-r-lg text-xs">${q.qEn}</div>
+          <div class="flex gap-3 max-w-md"><label class="flex-1 flex items-center justify-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="richtig"/> Richtig</label><label class="flex-1 flex items-center justify-center gap-2 p-2 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="falsch"/> Falsch</label></div>
+          <div id="fb-${q.id}" class="hidden mt-3"></div>
+        </article>`;
+      });
+      html += `<div class="bg-slate-200/75 border border-slate-300 rounded-xl px-4 py-2 font-bold text-navy text-xs sm:text-sm mt-5">Teil 2 · Webseiten-Anzeigen (Fragen 6–10)</div>`;
+      currentTest.lesenT2.forEach(q => {
+        html += `<article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex justify-between gap-2 mb-2"><h4 class="font-semibold text-navy text-sm"><span class="bg-navy/10 text-navy text-xs px-2 py-0.5 rounded mr-1.5">${q.num}</span>${q.qDe}</h4><button type="button" onclick="toggleEn('en-${q.id}')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button></div>
+          <div id="en-${q.id}" class="hidden en-box mb-2 px-3 py-2 rounded-r-lg text-xs"><strong>${q.qEn}</strong><div>a) ${q.aEn}</div><div>b) ${q.bEn}</div></div>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="p-3 rounded-xl border border-slate-200 cursor-pointer flex gap-2.5 items-start"><input type="radio" name="${q.id}" value="a" class="mt-1"/><div><div class="text-xs font-bold text-teal-700">${q.aTitle}</div><div class="text-xs text-slate-700">${q.aDe}</div></div></label>
+            <label class="p-3 rounded-xl border border-slate-200 cursor-pointer flex gap-2.5 items-start"><input type="radio" name="${q.id}" value="b" class="mt-1"/><div><div class="text-xs font-bold text-teal-700">${q.bTitle}</div><div class="text-xs text-slate-700">${q.bDe}</div></div></label>
+          </div>
+          <div id="fb-${q.id}" class="hidden mt-3"></div>
+        </article>`;
+      });
+      html += `<div class="bg-slate-200/75 border border-slate-300 rounded-xl px-4 py-2 font-bold text-navy text-xs sm:text-sm mt-5">Teil 3 · Schilder &amp; Hinweise (Fragen 11–15)</div>`;
+      currentTest.lesenT3.forEach(q => {
+        html += `<article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm">
+          <div class="flex flex-col md:flex-row gap-4 items-center">
+            <div class="shrink-0 w-full md:w-auto flex justify-center">${q.svg}</div>
+            <div class="flex-1 w-full">
+              <div class="flex justify-between gap-2 mb-2"><h4 class="font-bold text-navy text-sm sm:text-base"><span class="bg-navy/10 text-navy text-xs px-2 py-0.5 rounded mr-1.5">${q.num}</span>${q.qDe}</h4><button type="button" onclick="toggleEn('en-${q.id}')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button></div>
+              <div id="en-${q.id}" class="hidden en-box mb-2 px-3 py-1.5 rounded-r-lg text-xs">${q.qEn}</div>
+              <div class="flex gap-3 max-w-sm"><label class="flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="richtig"/> Richtig</label><label class="flex-1 flex items-center justify-center gap-2 p-2.5 rounded-xl border border-slate-200 cursor-pointer text-sm"><input type="radio" name="${q.id}" value="falsch"/> Falsch</label></div>
+              <div id="fb-${q.id}" class="hidden mt-3"></div>
+            </div>
+          </div>
+        </article>`;
+      });
+      document.getElementById('lesen-container').innerHTML = html;
+    }
+
+    function renderSchreiben() {
+      const s = currentTest.schreiben;
+      document.getElementById('schreiben-container').innerHTML = `
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex justify-between gap-2 mb-3">
+            <div><h3 class="font-bold text-navy text-base">Teil 1 · Formular: ${s.org} (10 Punkte)</h3>
+            <p class="text-sm text-slate-600 mt-1">Ihr Bekannter <strong>${s.fn} ${s.ln}</strong> wohnt in <strong>${s.zipCity}</strong>, ist <strong>${s.age} Jahre</strong> alt, kommt aus <strong>${s.country}</strong> und zahlt <strong>${s.pay}</strong>.</p></div>
+            <button type="button" onclick="toggleEn('en-schr1')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button>
+          </div>
+          <div id="en-schr1" class="hidden en-box mb-3 px-3 py-2 rounded-r-lg text-xs">Name: <strong>${s.fn} ${s.ln}</strong>, Address: <strong>${s.zipCity}</strong>, Age: <strong>${s.age}</strong>, Country: <strong>${s.countryEn}</strong>, Payment: <strong>${s.pay}</strong>.</div>
+          <div class="grid sm:grid-cols-2 gap-3 text-sm">
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">1. Nachname, Vorname:</label><input id="f1" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300"/><div id="fb-f1" class="hidden mt-1"></div></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">2. Alter:</label><input id="f2" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300"/><div id="fb-f2" class="hidden mt-1"></div></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">3. PLZ &amp; Stadt:</label><input id="f3" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300"/><div id="fb-f3" class="hidden mt-1"></div></div>
+            <div><label class="block text-xs font-semibold text-slate-500 mb-1">4. Heimatland:</label><input id="f4" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300"/><div id="fb-f4" class="hidden mt-1"></div></div>
+            <div class="sm:col-span-2"><label class="block text-xs font-semibold text-slate-500 mb-1">5. Zahlungsart:</label><input id="f5" type="text" class="w-full sm:w-64 px-3 py-2 rounded-lg border border-slate-300"/><div id="fb-f5" class="hidden mt-1"></div></div>
+          </div>
+        </article>
+        <article class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex justify-between gap-2 mb-2">
+            <div><h3 class="font-bold text-navy text-base">Teil 2 · Kurze E-Mail (15 Punkte)</h3>
+            <p class="text-sm text-slate-600 mt-1">Schreiben Sie an <strong>${s.rec}</strong> (Einladung: <strong>${s.occ}</strong>, ca. 30 Wörter): (1) Wann? (2) Wo? (3) Etwas mitbringen.</p></div>
+            <button type="button" onclick="toggleEn('en-schr2')" class="shrink-0 px-2 py-0.5 rounded text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">EN</button>
+          </div>
+          <div id="en-schr2" class="hidden en-box mb-3 px-3 py-2 rounded-r-lg text-xs">Write ~30 words to ${s.rec} inviting them to ${s.occEn}: (1) When, (2) Where, (3) Bring something.</div>
+          <textarea id="emailInput" rows="5" oninput="updateWordCount()" placeholder="Hallo / Sehr geehrte/r ..." class="w-full p-3 rounded-xl border border-slate-300 text-sm"></textarea>
+          <div class="flex justify-between text-xs mt-1.5">
+            <button type="button" onclick="toggleEn('model-email')" class="font-semibold text-teal-700 hover:underline">Musterlösung anzeigen</button>
+            <span id="wordCount" class="font-bold text-navy">0 Wörter</span>
+          </div>
+          <div id="model-email" class="hidden mt-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">„Liebe/r ${s.rec}, am ${s.day} um ${s.time} Uhr mache ich eine ${s.occ} (${s.street}). Bitte bring ein Getränk mit. Viele Grüße!“</div>
+          <div id="fb-email" class="hidden mt-3"></div>
+        </article>`;
+    }
+
+    function renderSprechen() {
+      const sp = currentTest.sprechen;
+      const pCards = sp.partners.map(p => `<div class="bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col justify-between">
+        <div class="flex items-center gap-2 mb-2"><div class="w-8 h-8 rounded-full text-white font-bold text-xs flex items-center justify-center" style="background:${p.color}">${p.name[0]}</div><div><div class="text-xs font-bold text-navy">${p.name}</div><div class="text-[10px] text-slate-500">${p.from}</div></div></div>
+        <p class="text-[11px] text-slate-600 italic mb-2">„${p.line}“</p>
+        <button type="button" onclick="speakText('${escapeJS(p.line)}')" class="self-start text-[11px] font-semibold px-2.5 py-1 rounded bg-white border border-slate-300">▶ Beispiel hören</button>
+      </div>`).join('');
+      const t2Cards = sp.t2.map(c => `<div class="p-3 rounded-xl bg-teal-50 border border-teal-200 text-center"><div class="text-[10px] font-bold uppercase text-teal-700">${c.t}</div><div class="font-extrabold text-navy text-sm mt-0.5">${c.w}</div></div>`).join('');
+      const t3Cards = sp.t3.map(c => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-center"><div class="text-2xl mb-1">${c.icon}</div><div class="text-xs font-bold text-navy">${c.label}</div></div>`).join('');
+
+      document.getElementById('sprechen-container').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <h3 class="font-bold text-navy text-sm mb-3">4-Personen-Prüfungstisch (3 Dummy-Partner + Sie)</h3>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">${pCards}<div class="bg-teal-50 rounded-xl border-2 border-dashed border-teal-500 p-3 flex flex-col items-center justify-center text-center"><div class="w-8 h-8 rounded-full bg-teal-600 text-white font-bold text-xs flex items-center justify-center mb-1">YOU</div><div class="text-xs font-bold text-navy">Ihr Platz</div></div></div>
+        </div>
+        ${buildSpBox('sp1','Teil 1 · Sich vorstellen (8 Pkt)','Name, Alter, Land, Wohnort, Sprachen, Beruf, Hobby + buchstabieren.','chk-sp1',8,'')}
+        ${buildSpBox('sp2','Teil 2 · Informationen erfragen (9 Pkt)','Formulieren Sie Fragen & Antworten zu den Karten.','chk-sp2',9,`<div class="grid sm:grid-cols-3 gap-2 mb-3">${t2Cards}</div>`)}
+        ${buildSpBox('sp3','Teil 3 · Bitten formulieren (8 Pkt)','Formulieren Sie höfliche Bitten („Können Sie bitte ...?“).','chk-sp3',8,`<div class="grid sm:grid-cols-3 gap-2 mb-3">${t3Cards}</div>`)}`;
+    }
+
+    function buildSpBox(id, title, desc, chkId, pts, extra) {
+      return `<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="font-bold text-navy text-base">${title}</h3><p class="text-xs text-slate-600 mb-3">${desc}</p>${extra}
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-wrap items-center gap-2">
+          <button id="rec-start-${id}" type="button" onclick="startRecording('${id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">● Record</button>
+          <button id="rec-stop-${id}" type="button" onclick="stopRecording('${id}')" disabled class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-400 cursor-not-allowed">■ Stop</button>
+          <a id="rec-dl-${id}" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-navy" download="goethe_a1_${id}.webm">↓ Download</a>
+          <span id="rec-status-${id}" class="text-xs text-slate-500 ml-1">Keine Aufnahme</span>
+          <audio id="rec-audio-${id}" controls class="hidden w-full mt-2 h-9"></audio>
+        </div>
+        <label class="mt-3 flex items-center gap-2 text-xs text-slate-700 cursor-pointer"><input type="checkbox" id="${chkId}"/> Selbstbewertung: Aufgabe erfüllt (+${pts} Pkt)</label>
+        <div id="fb-${id}" class="hidden mt-2"></div>
+      </div>`;
+    }
+
+    // =========================================================================
+    // AUDIO PLAY LIMITS & CONTINUOUS AUDIO
+    // =========================================================================
+    function playHoerenItem(id) {
+      const q = currentTest.hoeren.find(x => x.id === id);
+      if (!q) return;
+      const used = audioPlayCounts[id] || 0;
+      if (used >= q.maxPlays) { showToast('Play limit reached.'); return; }
+      audioPlayCounts[id] = used + 1;
+      updatePlayLimitUI(q);
+      speakText(q.audio);
+    }
+
+    function updatePlayLimitUI(q) {
+      const used = audioPlayCounts[q.id] || 0;
+      const done = used >= q.maxPlays;
+      const btn = document.getElementById(`playbtn-${q.id}`);
+      const cnt = document.getElementById(`counter-${q.id}`);
+      if (cnt) { cnt.textContent = `${used}/${q.maxPlays}`; cnt.className = `text-[11px] font-mono font-bold px-2 py-1 rounded border ${done ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-white text-navy border-slate-300'}`; }
+      if (btn) { btn.disabled = done; btn.textContent = done ? 'Play Limit Reached' : '▶ Play Audio'; btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold ${done ? 'bg-slate-200 text-slate-500 cursor-not-allowed' : 'bg-navy hover:bg-navy-mid text-white'}`; }
+    }
+
+    function startContinuousAudio() {
+      stopAllAudio();
+      const queue = [];
+      currentTest.hoeren.forEach(q => { for (let p = 1; p <= q.maxPlays; p++) queue.push({ q, p }); });
+      continuousState.active = true; continuousState.paused = false; continuousState.queue = queue; continuousState.index = 0;
+      document.getElementById('continuousStartBtn').classList.add('hidden');
+      document.getElementById('continuousStopBtn').classList.remove('hidden');
+      document.getElementById('continuousBar').classList.remove('hidden');
+      runContinuousStep();
+    }
+
+    function runContinuousStep() {
+      if (!continuousState.active) return;
+      if (continuousState.index >= continuousState.queue.length) { stopContinuousAudio(); showToast('Continuous audio finished!'); return; }
+      const { q, p } = continuousState.queue[continuousState.index];
+      continuousState.inPauseGap = false;
+      document.getElementById('skipPauseBtn').classList.add('hidden');
+      document.getElementById('continuousStatusText').textContent = `Playing Q${q.num} (Teil ${q.teil} · Play ${p}/${q.maxPlays})`;
+      document.getElementById('continuousProgressFill').style.width = `${Math.round(((continuousState.index + 1) / continuousState.queue.length) * 100)}%`;
+      const el = document.getElementById(`card-${q.id}`); if (el) el.scrollIntoView({ behavior:'smooth', block:'center' });
+      audioPlayCounts[q.id] = Math.min(q.maxPlays, (audioPlayCounts[q.id] || 0) + 1);
+      updatePlayLimitUI(q);
+      speakText(q.audio, () => { if (continuousState.active) start30sPause(); });
+    }
+
+    function start30sPause() {
+      continuousState.inPauseGap = true; continuousState.pauseRemaining = 30;
+      document.getElementById('skipPauseBtn').classList.remove('hidden');
+      clearInterval(continuousState.pauseInterval);
+      continuousState.pauseInterval = setInterval(() => {
+        if (!continuousState.active || continuousState.paused || isPaused) return;
+        continuousState.pauseRemaining--;
+        document.getElementById('continuousStatusText').textContent = `Answering Pause: ${continuousState.pauseRemaining}s remaining...`;
+        if (continuousState.pauseRemaining <= 0) { clearInterval(continuousState.pauseInterval); continuousState.index++; runContinuousStep(); }
+      }, 1000);
+    }
+
+    function skipPause() { clearInterval(continuousState.pauseInterval); continuousState.index++; runContinuousStep(); }
+    function toggleContinuousPause() {
+      continuousState.paused = !continuousState.paused;
+      document.getElementById('continuousPauseBtn').textContent = continuousState.paused ? '▶ Resume' : '⏸ Pause';
+      if (continuousState.paused && 'speechSynthesis' in window) window.speechSynthesis.pause();
+      else if ('speechSynthesis' in window) window.speechSynthesis.resume();
+    }
+    function stopContinuousAudio() {
+      continuousState.active = false; continuousState.paused = false; continuousState.inPauseGap = false;
+      clearInterval(continuousState.pauseInterval);
+      document.getElementById('continuousStartBtn').classList.remove('hidden');
+      document.getElementById('continuousStopBtn').classList.add('hidden');
+      document.getElementById('continuousBar').classList.add('hidden');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+    function speakText(text, onEnd) {
+      if (!('speechSynthesis' in window)) { showToast('Web Speech API not supported.'); return; }
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = 'de-DE'; u.rate = 0.92;
+      if (onEnd) u.onend = onEnd;
+      window.speechSynthesis.speak(u);
+    }
+    function pauseOrResumeSimple() {
+      if (!('speechSynthesis' in window)) return;
+      if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) window.speechSynthesis.pause();
+      else if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+    }
+    function stopAllAudio() { stopContinuousAudio(); if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+    // =========================================================================
+    // VOICE RECORDER
+    // =========================================================================
+    async function startRecording(id) {
+      const s = document.getElementById(`rec-status-${id}`);
+      if (!navigator.mediaDevices?.getUserMedia) { s.textContent = 'Mic unavailable'; return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioChunks[id] = []; const mr = new MediaRecorder(stream); recorders[id] = mr;
+        mr.ondataavailable = e => { if (e.data.size > 0) audioChunks[id].push(e.data); };
+        mr.onstop = () => {
+          const url = URL.createObjectURL(new Blob(audioChunks[id], { type:'audio/webm' }));
+          recordedUrls[id] = url;
+          const a = document.getElementById(`rec-audio-${id}`); a.src = url; a.classList.remove('hidden');
+          const dl = document.getElementById(`rec-dl-${id}`); dl.href = url; dl.classList.remove('hidden');
+          s.textContent = 'Aufnahme gespeichert ✓';
+          stream.getTracks().forEach(t => t.stop());
+        };
+        mr.start();
+        document.getElementById(`rec-start-${id}`).disabled = true;
+        const stop = document.getElementById(`rec-stop-${id}`); stop.disabled = false; stop.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-navy text-white';
+        s.innerHTML = '<span class="inline-flex items-center gap-1.5 text-rose-600 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-rose-600 rec-dot"></span>Recording...</span>';
+      } catch { s.textContent = 'Mic permission denied.'; }
+    }
+    function stopRecording(id) {
+      if (recorders[id]?.state === 'recording') recorders[id].stop();
+      document.getElementById(`rec-start-${id}`).disabled = false;
+      const stop = document.getElementById(`rec-stop-${id}`); stop.disabled = true; stop.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-slate-300 text-slate-400 cursor-not-allowed';
+    }
+
+    // =========================================================================
+    // TIMER & PROMINENT PAUSE TIMER
+    // =========================================================================
+    function startTimer() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (isPaused || isGraded) return;
+        if (remainingSeconds > 0) { remainingSeconds--; renderTimer(); }
+        else { clearInterval(timerInterval); generateResult(); }
+      }, 1000);
+      renderTimer();
+    }
+    function formatTime(sec) { return `${String(Math.floor(sec / 60)).padStart(2,'0')}:${String(sec % 60).padStart(2,'0')}`; }
+    function renderTimer() { document.getElementById('timerDisplay').textContent = formatTime(remainingSeconds); }
+    function togglePause() {
+      if (isGraded) return;
+      isPaused = !isPaused;
+      document.getElementById('pausedAtDisplay').textContent = formatTime(remainingSeconds);
+      document.getElementById('pauseOverlay').classList.toggle('hidden', !isPaused);
+      document.getElementById('pauseBtnLabel').textContent = isPaused ? '▶ Resume Timer' : '⏸ Pause Timer';
+      if (isPaused && 'speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.pause();
+    }
+
+    // =========================================================================
+    // GRADING & RECORDS
+    // =========================================================================
+    function generateResult() {
+      isGraded = true; stopAllAudio(); clearInterval(timerInterval);
+      let hOk = 0, h1Ok = 0, h2Ok = 0, h3Ok = 0;
+      currentTest.hoeren.forEach(q => {
+        const p = getRadio(q.id); const ok = p === q.answer;
+        if (ok) { hOk++; if (q.teil === 1) h1Ok++; else if (q.teil === 2) h2Ok++; else h3Ok++; }
+        injectFb(`fb-${q.id}`, ok, p || '—', q.answer, q.expDe, q.expEn);
+      });
+      const hoerenScore = Math.round((hOk / 15) * 25);
+
+      let l1Ok = 0, l2Ok = 0, l3Ok = 0;
+      currentTest.lesenT1.forEach(q => { const p = getRadio(q.id); const ok = p === q.answer; if (ok) l1Ok++; injectFb(`fb-${q.id}`, ok, p || '—', q.answer, q.expDe, q.expEn); });
+      currentTest.lesenT2.forEach(q => { const p = getRadio(q.id); const ok = p === q.answer; if (ok) l2Ok++; injectFb(`fb-${q.id}`, ok, p || '—', q.answer, q.expDe, q.expEn); });
+      currentTest.lesenT3.forEach(q => { const p = getRadio(q.id); const ok = p === q.answer; if (ok) l3Ok++; injectFb(`fb-${q.id}`, ok, p || '—', q.answer, q.expDe, q.expEn); });
+      const lOk = l1Ok + l2Ok + l3Ok;
+      const lesenScore = Math.round((lOk / 15) * 25);
+
+      const s = currentTest.schreiben;
+      const rules = [
+        { id:'f1', ok:v => v.includes(s.ln.toLowerCase()) || v.includes(s.fn.toLowerCase()), sol:`${s.ln}, ${s.fn}` },
+        { id:'f2', ok:v => v.includes(s.age), sol:s.age },
+        { id:'f3', ok:v => v.includes('münchen') || v.includes('muenchen') || v.includes(s.zipCity.slice(0,5)), sol:s.zipCity },
+        { id:'f4', ok:v => v.includes(s.country.toLowerCase()) || v.includes(s.countryEn.toLowerCase()), sol:s.country },
+        { id:'f5', ok:v => v.includes(s.pay.toLowerCase()), sol:s.pay }
+      ];
+      let fOk = 0; rules.forEach(r => { const v = (document.getElementById(r.id)?.value || '').trim(); const ok = r.ok(v.toLowerCase()); if (ok) fOk++; injectFb(`fb-${r.id}`, ok, v || '(leer)', r.sol, `Richtig: ${r.sol}.`, `Solution: ${r.sol}.`); });
+      const txt = (document.getElementById('emailInput')?.value || '').trim();
+      const words = txt ? txt.split(/\s+/).length : 0;
+      const eScore = Math.min(15, words >= 20 ? 15 : words >= 10 ? 9 : 0);
+      const formScore = fOk * 2;
+      const schreibenScore = formScore + eScore;
+
+      const sprechenScore = (document.getElementById('chk-sp1')?.checked ? 8 : 0) + (document.getElementById('chk-sp2')?.checked ? 9 : 0) + (document.getElementById('chk-sp3')?.checked ? 8 : 0);
+      const total = hoerenScore + lesenScore + schreibenScore + sprechenScore;
+      const passed = total >= 60;
+      const duration = formatTime(TOTAL_SECONDS - remainingSeconds);
+
+      saveRecord({
+        testId:`test-${currentTest.id}`, num:currentTest.id, timestamp:new Date().toLocaleString('de-DE'), duration,
+        hoeren:hoerenScore, lesen:lesenScore, schreiben:schreibenScore, sprechen:sprechenScore, total, passed,
+        subSkills: {
+          h1:{score:h1Ok,max:6}, h2:{score:h2Ok,max:4}, h3:{score:h3Ok,max:5},
+          l1:{score:l1Ok,max:5}, l2:{score:l2Ok,max:5}, l3:{score:l3Ok,max:5},
+          s1:{score:formScore,max:10}, s2:{score:eScore,max:15}, sp:{score:sprechenScore,max:25}
+        }
+      });
+      updateHubStats();
+
+      const sec = document.getElementById('score-summary');
+      sec.classList.remove('hidden');
+      const mods = [{ n:'Hören', s:hoerenScore, c:'bg-sky-600' }, { n:'Lesen', s:lesenScore, c:'bg-teal-600' }, { n:'Schreiben', s:schreibenScore, c:'bg-indigo-600' }, { n:'Sprechen', s:sprechenScore, c:'bg-amber-500' }];
+      sec.innerHTML = `<div class="bg-white rounded-2xl border-2 ${passed ? 'border-teal-600' : 'border-rose-500'} shadow-md overflow-hidden">
+        <div class="px-6 py-5 ${passed ? 'bg-teal-600' : 'bg-rose-600'} text-white flex flex-wrap items-center justify-between gap-4">
+          <div><div class="text-xs uppercase font-semibold text-white/80">Modelltest ${currentTest.id} · Duration ${duration}</div><h2 class="text-2xl sm:text-3xl font-extrabold">${passed ? 'BESTANDEN 🎉' : 'NICHT BESTANDEN'}</h2></div>
+          <div class="bg-white/15 border border-white/25 rounded-2xl px-5 py-2.5 text-center"><div class="text-3xl font-black">${total} <span class="text-base">/ 100</span></div></div>
+        </div>
+        <div class="p-6 space-y-3">
+          ${mods.map(m => `<div><div class="flex justify-between text-xs font-bold text-navy mb-1"><span>${m.n}</span><span>${m.s} / 25 Pkt</span></div><div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden"><div class="${m.c} h-full rounded-full" style="width:${(m.s/25)*100}%"></div></div></div>`).join('')}
+        </div>
+      </div>`;
+      document.getElementById('summaryNavLink').classList.remove('hidden');
+      sec.scrollIntoView({ behavior:'smooth' });
+      showToast(`Modelltest ${currentTest.id}: ${total}/100 (${passed ? 'PASS' : 'FAIL'})`);
+    }
+
+    function injectFb(id, ok, u, r, d, e) {
+      const box = document.getElementById(id); if (!box) return;
+      box.classList.remove('hidden');
+      box.innerHTML = `<div class="rounded-xl border px-3 py-2 text-xs ${ok ? 'bg-teal-50 border-teal-200 text-teal-950' : 'bg-rose-50 border-rose-200 text-rose-950'}"><strong>${ok ? '✓ Richtig' : '✗ Falsch'}</strong> · Antwort: <u>${escapeHtml(u)}</u> ${ok ? '' : `· Lösung: <u>${escapeHtml(r)}</u>`} · ${d} <span class="text-slate-500 italic">(${e})</span></div>`;
+    }
+
+    function loadRecords() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch { return []; } }
+    function saveRecord(r) { const l = loadRecords(); l.unshift(r); localStorage.setItem(STORAGE_KEY, JSON.stringify(l)); }
+    function openRecordsModal() {
+      const list = loadRecords();
+      document.getElementById('recordsList').innerHTML = !list.length ? `<div class="text-center py-10 text-sm text-slate-400">No saved attempts yet.</div>`
+        : list.map(r => `<div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-2"><div><div class="text-xs font-bold text-navy">Modelltest ${r.num} · ${r.timestamp}</div><div class="text-[11px] text-slate-600">H:${r.hoeren} L:${r.lesen} Sch:${r.schreiben} Sp:${r.sprechen} · ${r.duration}</div></div><div class="text-right"><div class="font-extrabold text-sm text-navy">${r.total}/100</div><span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.passed ? 'bg-teal-100 text-teal-800' : 'bg-rose-100 text-rose-800'}">${r.passed ? 'PASS' : 'FAIL'}</span></div></div>`).join('');
+      document.getElementById('recordsModal').classList.remove('hidden');
+    }
+    function closeRecordsModal() { document.getElementById('recordsModal').classList.add('hidden'); }
+    function clearRecords() { localStorage.removeItem(STORAGE_KEY); updateHubStats(); openRecordsModal(); }
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+    function resetCurrentTest() { closeResetModal(); if (currentTest) openExam(currentTest.id); showToast('Test reset to 80:00.'); }
+
+    function updateWordCount() { const t = (document.getElementById('emailInput')?.value || '').trim(); document.getElementById('wordCount').textContent = `${t ? t.split(/\s+/).length : 0} Wörter`; }
+    function toggleEn(id) { document.getElementById(id)?.classList.toggle('hidden'); }
+    function getRadio(n) { return document.querySelector(`input[name="${n}"]:checked`)?.value || null; }
+    function escapeJS(s) { return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,' '); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function showToast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.remove('hidden'); setTimeout(() => t.classList.add('hidden'), 3000); }
+
+    // =========================================================================
+    // VERSIONING, CHANGELOG & FIRST-TIME "WHAT'S NEW" POP-UP
+    // =========================================================================
+    function getPreferredVersion() {
+      return localStorage.getItem(PREF_VERSION_KEY) || LATEST_VERSION;
+    }
+
+    function updateVersionBadge() {
+      const pref = getPreferredVersion();
+      const badge = document.getElementById('hubVersionBadge');
+      if (badge) badge.textContent = pref === LATEST_VERSION ? `${LATEST_VERSION}` : `${pref}`;
+      const lbl = document.getElementById('activePrefLabel');
+      if (lbl) lbl.textContent = pref === LATEST_VERSION ? `${LATEST_VERSION} (Latest)` : `${pref} (Pinned)`;
+    }
+
+    function openVersionsModal() {
+      const pref = getPreferredVersion();
+      const list = document.getElementById('versionsList');
+      if (!list) return;
+      document.getElementById('modalCurrentVerLabel').textContent = LATEST_VERSION;
+      list.innerHTML = VERSIONS.map(v => {
+        const isSelected = v.version === pref;
+        return `
+          <div class="rounded-xl border ${isSelected ? 'border-teal-500 bg-teal-50/40' : 'border-slate-200 bg-slate-50'} p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-extrabold ${v.latest ? 'bg-teal-600 text-white' : 'bg-navy/10 text-navy'}">${v.version}</span>
+                <span class="font-bold text-sm text-navy">${v.title}</span>
+                ${v.latest ? `<span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-teal-100 text-teal-800">Latest</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] text-slate-500">${v.date}</span>
+                <button type="button" onclick="selectPreferredVersion('${v.version}')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${isSelected ? 'bg-teal-600 text-white' : 'bg-white border border-slate-300 text-navy hover:bg-slate-100'}">
+                  ${isSelected ? '✓ Active' : 'Use Version'}
+                </button>
+              </div>
+            </div>
+            <ul class="list-disc list-inside text-xs text-slate-600 space-y-1">
+              ${v.changes.map(c => `<li>${c}</li>`).join('')}
+            </ul>
+          </div>`;
+      }).join('');
+      updateVersionBadge();
+      document.getElementById('versionsModal').classList.remove('hidden');
+    }
+
+    function closeVersionsModal() {
+      document.getElementById('versionsModal').classList.add('hidden');
+      if ((window.location.hash || '').toLowerCase() === '#versions') {
+        history.replaceState(null, '', '#hub');
+      }
+    }
+
+    function selectPreferredVersion(ver) {
+      localStorage.setItem(PREF_VERSION_KEY, ver);
+      updateVersionBadge();
+      openVersionsModal();
+      showToast(ver === LATEST_VERSION ? `Switched to latest (${LATEST_VERSION}).` : `Preferred version set to ${ver}.`);
+    }
+
+    function maybeShowWhatsNew() {
+      const seen = localStorage.getItem(SEEN_VERSION_KEY);
+      if (seen === LATEST_VERSION) return;
+      const latestObj = VERSIONS[0];
+      document.getElementById('wnVersion').textContent = latestObj.version;
+      document.getElementById('wnDate').textContent = latestObj.date;
+      document.getElementById('wnHighlights').innerHTML = latestObj.changes.map(c => `<li>${c}</li>`).join('');
+      document.getElementById('whatsNewModal').classList.remove('hidden');
+    }
+
+    function dismissWhatsNew(openChangelog) {
+      localStorage.setItem(SEEN_VERSION_KEY, LATEST_VERSION);
+      document.getElementById('whatsNewModal').classList.add('hidden');
+      if (openChangelog) openVersionsModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateVersionBadge();
+      handleRoute();
+      maybeShowWhatsNew();
+    });
+  </script>
+</body>
+</html>
